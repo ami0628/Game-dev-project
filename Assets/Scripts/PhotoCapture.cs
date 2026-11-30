@@ -19,6 +19,8 @@ public class PhotoCapture : MonoBehaviour
     private Texture2D screenCapture;
     private bool viewingPhoto;
 
+    private Coroutine hide;
+
     private void Start()
     {
         screenCapture = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
@@ -35,12 +37,17 @@ public class PhotoCapture : MonoBehaviour
             {
                 StartCoroutine(CapturePhoto());
             }
-            else
-            {
-                RemovePhoto();
-            }
-
+            //else
+            //{
+            //    RemovePhoto();
+            //}
         }
+    }
+
+    IEnumerator HidePhotoAfterDelay()
+    {
+        yield return new WaitForSeconds(3f);
+        RemovePhoto();
     }
 
     IEnumerator CapturePhoto()
@@ -57,6 +64,14 @@ public class PhotoCapture : MonoBehaviour
         // send to album
     }
 
+    IEnumerator CameraFlashEffect()
+    {
+        //play audio
+        cameraFlash.SetActive(true);
+        yield return new WaitForSeconds(flashTime);
+        cameraFlash.SetActive(false);
+    }
+
     void ShowPhoto()
     {
         Sprite photoSprite = Sprite.Create(screenCapture, new Rect(0.0f, 0.0f, screenCapture.width, screenCapture.height), new Vector2(0.5f, 0.5f), 100.0f);
@@ -67,20 +82,16 @@ public class PhotoCapture : MonoBehaviour
         StartCoroutine(CameraFlashEffect());
 
         fadingAnimation.Play("PhotoFade");
-    }
 
-    IEnumerator CameraFlashEffect()
-    {
-        //play audio
-        cameraFlash.SetActive(true);
-        yield return new WaitForSeconds(flashTime);
-        cameraFlash.SetActive(false);
+        if (hide != null) StopCoroutine(hide);
+        hide = StartCoroutine(HidePhotoAfterDelay());
     }
 
     void RemovePhoto()
     {
         viewingPhoto = false;
         photoFrame.SetActive(false);
+        hide = null;
         //cameraUI = true
     }
 }
