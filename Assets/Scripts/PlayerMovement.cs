@@ -9,6 +9,7 @@ public class PlayerMovement : MonoBehaviour
 
     private CharacterController controller;
     public Transform playerCamera;
+    private Animator anim;
 
     public float crouchHeight = 1.0f;
     public float crouchSpeed = 10f;
@@ -42,6 +43,8 @@ public class PlayerMovement : MonoBehaviour
     void Start()
     {
         controller = GetComponent<CharacterController>();
+        anim = GetComponentInChildren<Animator>();
+
         standingHeight = controller.height;
         standingCenterY = controller.center.y;
         standingCameraY = playerCamera.localPosition.y;
@@ -60,9 +63,16 @@ public class PlayerMovement : MonoBehaviour
 
         // movement vector (transform.right + transform.forward get unit vector relative to where player is facing)
         Vector3 move = (transform.right * horizontalInput + transform.forward * forwardInput);
+        if (controller.isGrounded)
+        {
+            if (move.sqrMagnitude > 0.01f) { anim.SetInteger("AnimationPar", 1); }
+            else { anim.SetInteger("AnimationPar", 0); }
+        }
+        else { anim.SetInteger("AnimationPar", 2); }
 
-        // movement from WASD input + external (strafing etc...)
-        Vector3 totalMovement = (move * speed) + playerVelocity;
+
+            // movement from WASD input + external (strafing etc...)
+            Vector3 totalMovement = (move * speed) + playerVelocity;
 
         // mouse movement turns player / camera
         transform.Rotate(Vector3.up * mouseXInput * mouseSensitivity);
