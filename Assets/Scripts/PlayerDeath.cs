@@ -84,33 +84,44 @@ public class PlayerO2 : MonoBehaviour
         // grab component to temporarily disable to allow teleportation
         CharacterController cc = GetComponent<CharacterController>();
 
-        cc.enabled = false; 
-        transform.position = Spawnpoint.transform.position; // teleport to spawn
-        cc.enabled = true; // re-enable for correct movement 
+        if (Spawnpoint != null)
+        {
+            if (cc != null) cc.enabled = false;
+            transform.position = Spawnpoint.transform.position; // teleport to spawn
+            if (cc != null) cc.enabled = true; // re-enable for correct movement 
+        }
 
         // display death message
-        deathMessage.text = message;
-        yield return new WaitForSeconds(5);
-        deathMessage.text = "";
-
-        
+        if (deathMessage != null)
+        {
+            deathMessage.text = message;
+            yield return new WaitForSeconds(5);
+            deathMessage.text = "";
+        }
     }
 
     // display starter texts for 5 seconds each 
     IEnumerator StartMessage() 
     {
+        if (O2StarterMessage != null)
+        {
+            O2StarterMessage.enabled = true;
+            yield return new WaitForSeconds(5);
+            O2StarterMessage.enabled = false;
+        }
 
-        O2StarterMessage.enabled = true;
-        yield return new WaitForSeconds(5);
-        O2StarterMessage.enabled = false;
-
-        O2hint.enabled = true;
-        yield return new WaitForSeconds(5);
-        O2hint.enabled = false;
+        if (O2hint != null)
+        {
+            O2hint.enabled = true;
+            yield return new WaitForSeconds(5);
+            O2hint.enabled = false;
+        }
     }
 
     void updateVignetteAlpha()
     {
+        if (suffocateVignette == null) return;
+
         Color vignetteColour = suffocateVignette.color;
         if (oxygenDeathTimer <= 0f) { vignetteColour.a = 0f; }
         else { vignetteColour.a = Mathf.Clamp01(oxygenDeathTimer / Mathf.Clamp(oxygenTimerMax,0f, oxygenTimerMax-3f)); }
