@@ -12,8 +12,7 @@ TagManager:
   - Resource
   - Oxygen Bar
   - Enemy
-  - O2 Parent
-  - Repair
+  - Parents
   layers:
   - Default
   - TransparentFX

@@ -32,32 +32,32 @@ public class RepairPanel : MonoBehaviour
 
         // Check resource reference
         if (playerResources == null)
-{
-    playerResources = FindObjectOfType<ResourceCollector>();
-}
-
-FindPlayerResources();
-
-if (playerResources == null)
-{
-    Debug.LogError("RepairPanel: No ResourceCollector found in the scene!");
-}
-else
-{
-    Debug.Log("RepairPanel connected to: "
-        + playerResources.gameObject.name);
-
-    Debug.Log("Initial resources: "
-        + playerResources.resourceCount);
-}
-
-        // Hide win screen at the beginning
-        if (winPanel != null)
         {
-            winPanel.SetActive(false);
+            playerResources = FindAnyObjectByType<ResourceCollector>();
         }
 
-        SetMessage("");
+        FindPlayerResources();
+
+        if (playerResources == null)
+        {
+            Debug.LogError("RepairPanel: No ResourceCollector found in the scene!");
+        }
+        else
+        {
+            Debug.Log("RepairPanel connected to: "
+                + playerResources.gameObject.name);
+
+            Debug.Log("Initial resources: "
+                + playerResources.resourceCount);
+        }
+
+                // Hide win screen at the beginning
+                if (winPanel != null)
+                {
+                    winPanel.SetActive(false);
+                }
+
+                SetMessage("");
     }
 
     void Update()
@@ -202,7 +202,7 @@ void FindPlayerResources()
 {
     if (playerResources == null)
     {
-        playerResources = FindObjectOfType<ResourceCollector>();
+        playerResources = FindAnyObjectByType<ResourceCollector>();
 
         if (playerResources != null)
         {

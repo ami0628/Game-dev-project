@@ -10,7 +10,7 @@ public class SceneController : MonoBehaviour
     string currentScene;
     public GameObject spawnpoint;
     private Transform player;
-    private GameObject tanks;
+    private GameObject[] toHide;
     public void Start()
     {
         currentScene = SceneManager.GetActiveScene().name;
@@ -50,7 +50,7 @@ public class SceneController : MonoBehaviour
     public void LoadOutside()
     {
         SceneManager.LoadScene(3);
-        HideO2Tanks(false);
+        HideObjects(false);
 
     }
 
@@ -58,19 +58,22 @@ public class SceneController : MonoBehaviour
     public void LoadShip()
     {
         SceneManager.LoadScene(2);
-        HideO2Tanks(true);
+        HideObjects(true);
     }
 
     // hide/unhide O2 tanks in scene
-    private void HideO2Tanks(bool setTo) 
+    private void HideObjects(bool setTo) 
     {
         // deactivate child objects to parent is always active and can be found
-        tanks = GameObject.FindGameObjectWithTag("O2 Parent");
-        foreach (Transform child in tanks.transform) 
+        toHide = GameObject.FindGameObjectsWithTag("Parents");
+        foreach (GameObject obj in toHide)
         {
-            if (child != null)
+            foreach (Transform child in obj.transform)
             {
-                child.gameObject.SetActive(setTo);
+                if (child != null)
+                {
+                    child.gameObject.SetActive(setTo);
+                }
             }
         }
     }

@@ -247,6 +247,38 @@ Transform:
   - {fileID: 1939126478}
   m_Father: {fileID: 1098226553}
   m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
+--- !u!1 &53795569
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 53795570}
+  m_Layer: 0
+  m_Name: Panel
+  m_TagString: Parents
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &53795570
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 53795569}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.17, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1022211093}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &86116491
 GameObject:
   m_ObjectHideFlags: 0
@@ -1387,7 +1419,7 @@ GameObject:
   - component: {fileID: 371729493}
   m_Layer: 5
   m_Name: interaction text
-  m_TagString: Untagged
+  m_TagString: Resource
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -3605,7 +3637,7 @@ GameObject:
   - component: {fileID: 976523856}
   m_Layer: 0
   m_Name: O2 Tanks
-  m_TagString: O2 Parent
+  m_TagString: Parents
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -3677,7 +3709,7 @@ GameObject:
   - component: {fileID: 1022211089}
   m_Layer: 0
   m_Name: RepairPanel
-  m_TagString: Repair
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -3781,12 +3813,12 @@ Transform:
   m_GameObject: {fileID: 1022211088}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: -26.43, y: 2.51, z: -26.42}
+  m_LocalPosition: {x: -26.43, y: 2.5100002, z: -26.42}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1546350220}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 53795570}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!1 &1032648500
 GameObject:
@@ -7122,6 +7154,7 @@ MonoBehaviour:
   - {fileID: 104962128}
   - {fileID: 759267210}
   - {fileID: 976523855}
+  - {fileID: 53795569}
 --- !u!4 &1912355200
 Transform:
   m_ObjectHideFlags: 0
@@ -7643,7 +7676,7 @@ GameObject:
   - component: {fileID: 2050573442}
   m_Layer: 5
   m_Name: WinScreen
-  m_TagString: Untagged
+  m_TagString: Finish
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -9438,6 +9471,7 @@ SceneRoots:
   - {fileID: 1912355200}
   - {fileID: 1354701352}
   - {fileID: 976523856}
+  - {fileID: 53795570}
   - {fileID: 1964986069}
   - {fileID: 104962132}
   - {fileID: 759267213}
@@ -9452,4 +9486,3 @@ SceneRoots:
   - {fileID: 543450653057776402}
   - {fileID: 1555639117}
   - {fileID: 1109039030}
-  - {fileID: 1022211093}
