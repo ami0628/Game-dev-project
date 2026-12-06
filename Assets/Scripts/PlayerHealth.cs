@@ -17,14 +17,14 @@ public class PlayerHealth : MonoBehaviour
     private float fadeOut = 2f;
     private bool isFadingIn = false;
 
-    private PlayerO2 playerScript;
+    private PlayerDeath playerScript;
 
     public float health { get; private set; }
     public float MaxHealth => maxHealth;
 
     private void Start()
     {
-        playerScript = GetComponent<PlayerO2>();
+        playerScript = GetComponent<PlayerDeath>();
         health = maxHealth;
 
         if (damageVignette != null) {SetVignetteAlpha(0f);}
