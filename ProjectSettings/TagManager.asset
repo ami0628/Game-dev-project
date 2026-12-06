@@ -13,6 +13,7 @@ TagManager:
   - Oxygen Bar
   - Enemy
   - O2 Parent
+  - Repair
   layers:
   - Default
   - TransparentFX

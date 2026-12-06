@@ -51,6 +51,7 @@ public class SceneController : MonoBehaviour
     {
         SceneManager.LoadScene(3);
         HideO2Tanks(false);
+
     }
 
     // change scene to ship environemnt
