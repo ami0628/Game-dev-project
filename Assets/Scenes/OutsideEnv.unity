@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
-  m_IndirectSpecularColor: {r: 0.18028352, g: 0.22571376, b: 0.30692244, a: 1}
+  m_IndirectSpecularColor: {r: 0.18028378, g: 0.22571412, b: 0.30692285, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -36581,8 +36581,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxHealth: 100
-  healthBar: {fileID: 0}
-  damageVignette: {fileID: 0}
+  healthBar: {fileID: 2016511486}
+  damageVignette: {fileID: 67061572}
 --- !u!114 &1517306030
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36597,11 +36597,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   hasOxygen: 0
   wasKilled: 0
-  suffocateVignette: {fileID: 0}
+  suffocateVignette: {fileID: 2099248830}
   currentScene: 
-  deathMessage: {fileID: 0}
-  O2hint: {fileID: 0}
-  teleporter: {fileID: 0}
+  deathMessage: {fileID: 1366897146}
+  O2hint: {fileID: 1487723731}
+  teleporter: {fileID: 293207667}
 --- !u!114 &1517306031
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36616,7 +36616,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   currentCapacity: 0
   totalCapacity: 0
-  pickupText: {fileID: 0}
+  pickupText: {fileID: 1389670331}
 --- !u!114 &1517306032
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36630,7 +36630,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceCount: 0
-  resourceText: {fileID: 0}
+  resourceText: {fileID: 608975646}
 --- !u!114 &1517306033
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36644,7 +36644,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceCount: 0
-  resourceText: {fileID: 0}
+  resourceText: {fileID: 608975646}
 --- !u!114 &1517306034
 MonoBehaviour:
   m_ObjectHideFlags: 0
