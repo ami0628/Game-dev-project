@@ -10,16 +10,37 @@ public class SceneController : MonoBehaviour
     string currentScene;
     public GameObject spawnpoint;
     private Transform player;
-    private GameObject tanks;
+    private GameObject[] toHide;
+
+    string shipObjs = "Ship Obj Parent";
+    string outsideObjs = "Outside Obj Parent";
+
     public void Start()
     {
         currentScene = SceneManager.GetActiveScene().name;
+
+        // ensure correct objects are displayed for the current scene
+        if (currentScene == "ShipEnv")
+        {
+
+            ShowObjects(true, shipObjs);
+            ShowObjects(false, outsideObjs);
+
+        }
+        else if (currentScene == "OutsideEnv")
+        {
+
+            ShowObjects(false, shipObjs);
+            ShowObjects(true, outsideObjs);
+           
+        }
     }
     public void onStartButton()
     {
         SceneManager.LoadScene(2);
     }
 
+    // when player enters teleporter 
     public void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Player"))
@@ -36,40 +57,38 @@ public class SceneController : MonoBehaviour
 
             if (currentScene == "ShipEnv")
             {
-                LoadOutside();
+                SceneManager.LoadScene(3);
             }
             else if(currentScene == "OutsideEnv")
             {
-                LoadShip();
+                SceneManager.LoadScene(2);
             }
 
         }
     }
-    
-    // change scene to outside environment
-    public void LoadOutside()
-    {
-        SceneManager.LoadScene(3);
-        HideO2Tanks(false);
-    }
 
-    // change scene to ship environemnt
+    // change scene to ship environemnt - used for respawn in PlayerDeath script
     public void LoadShip()
     {
         SceneManager.LoadScene(2);
-        HideO2Tanks(true);
+        ShowObjects(true, shipObjs);
+        ShowObjects(false, outsideObjs);
     }
 
-    // hide/unhide O2 tanks in scene
-    private void HideO2Tanks(bool setTo) 
+    // hide/unhide objects in scene
+    private void ShowObjects(bool setTo, string tag) 
     {
-        // deactivate child objects to parent is always active and can be found
-        tanks = GameObject.FindGameObjectWithTag("O2 Parent");
-        foreach (Transform child in tanks.transform) 
+        // deactivate child objects so parent is always active and can be found
+        toHide = GameObject.FindGameObjectsWithTag(tag);
+        int tankCounter = 0;
+        foreach (GameObject obj in toHide)
         {
-            if (child != null)
+            foreach (Transform child in obj.transform)
             {
-                child.gameObject.SetActive(setTo);
+                if (child != null)
+                {
+                    child.gameObject.SetActive(setTo);
+                }
             }
         }
     }

@@ -490,6 +490,7 @@ GameObject:
   - component: {fileID: 2921829109725532821}
   - component: {fileID: 6277457601280590980}
   - component: {fileID: 1999772150263784827}
+  - component: {fileID: -8581396015982626774}
   m_Layer: 0
   m_Name: GreenAlien
   m_TagString: Enemy
@@ -595,6 +596,29 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!136 &-8581396015982626774
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2764922131094995433}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 1.5
+  m_Height: 6
+  m_Direction: 1
+  m_Center: {x: 0, y: 2, z: 0}
 --- !u!1 &2823257965180604060
 GameObject:
   m_ObjectHideFlags: 0

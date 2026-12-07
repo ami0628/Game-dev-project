@@ -24,8 +24,11 @@ public class PlayerDeath : MonoBehaviour
     // text components
     public TextMeshProUGUI deathMessage;
     public TextMeshProUGUI O2hint;
+    public GameObject losePanel;
 
+    // game objects and script
     public GameObject teleporter;
+    public GameObject O2Tanks;
     private SceneController sceneScript;
 
     void Start()
@@ -46,9 +49,21 @@ public class PlayerDeath : MonoBehaviour
         // player killed if outside if oxygen is empty
         if (currentScene == "OutsideEnv" && !hasOxygen)
         {
-            if (oxygenDeathTimer >= oxygenTimerMax) { StartCoroutine(Dead("You ran out of oxygen")); }
+            
+            if (oxygenDeathTimer >= oxygenTimerMax) 
+            { 
+                StartCoroutine(Dead("You ran out of oxygen"));
+
+                // player used up total oxygen supply = GAME OVER
+                // display game over screen after death vignette
+                if (O2Tanks.transform.childCount == 0)
+                {
+                    losePanel.SetActive(true);
+                    return;
+                }
+            }
             else { oxygenDeathTimer += Time.deltaTime; }
-           
+
         }
         else { oxygenDeathTimer = 0f; }
 

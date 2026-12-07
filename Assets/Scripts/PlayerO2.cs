@@ -106,11 +106,13 @@ public class PlayerO2 : MonoBehaviour
         if (tank != null) 
         {
             Destroy(tank);
+           
         }
-        pickupText.text = "";
         playerScript.hasOxygen = true;
         currentCapacity = totalCapacity;
         oxygenScript.SetMaxHealth(totalCapacity);
+
+        OnTriggerExit(tank.GetComponent<BoxCollider>());
     }
 
 }
