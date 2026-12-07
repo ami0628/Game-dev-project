@@ -80,6 +80,7 @@ public class SceneController : MonoBehaviour
     {
         // deactivate child objects so parent is always active and can be found
         toHide = GameObject.FindGameObjectsWithTag(tag);
+        int tankCounter = 0;
         foreach (GameObject obj in toHide)
         {
             foreach (Transform child in obj.transform)
