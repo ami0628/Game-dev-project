@@ -12,7 +12,8 @@ TagManager:
   - Resource
   - Oxygen Bar
   - Enemy
-  - Parents
+  - Ship Obj Parent
+  - Outside Obj Parent
   layers:
   - Default
   - TransparentFX

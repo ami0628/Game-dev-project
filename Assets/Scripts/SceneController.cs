@@ -11,15 +11,36 @@ public class SceneController : MonoBehaviour
     public GameObject spawnpoint;
     private Transform player;
     private GameObject[] toHide;
+
+    string shipObjs = "Ship Obj Parent";
+    string outsideObjs = "Outside Obj Parent";
+
     public void Start()
     {
         currentScene = SceneManager.GetActiveScene().name;
+
+        // ensure correct objects are displayed for the current scene
+        if (currentScene == "ShipEnv")
+        {
+
+            ShowObjects(true, shipObjs);
+            ShowObjects(false, outsideObjs);
+
+        }
+        else if (currentScene == "OutsideEnv")
+        {
+
+            ShowObjects(false, shipObjs);
+            ShowObjects(true, outsideObjs);
+           
+        }
     }
     public void onStartButton()
     {
         SceneManager.LoadScene(2);
     }
 
+    // when player enters teleporter 
     public void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Player"))
@@ -36,36 +57,29 @@ public class SceneController : MonoBehaviour
 
             if (currentScene == "ShipEnv")
             {
-                LoadOutside();
+                SceneManager.LoadScene(3);
             }
             else if(currentScene == "OutsideEnv")
             {
-                LoadShip();
+                SceneManager.LoadScene(2);
             }
 
         }
     }
-    
-    // change scene to outside environment
-    public void LoadOutside()
-    {
-        SceneManager.LoadScene(3);
-        HideObjects(false);
 
-    }
-
-    // change scene to ship environemnt
+    // change scene to ship environemnt - used for respawn in PlayerDeath script
     public void LoadShip()
     {
         SceneManager.LoadScene(2);
-        HideObjects(true);
+        ShowObjects(true, shipObjs);
+        ShowObjects(false, outsideObjs);
     }
 
-    // hide/unhide O2 tanks in scene
-    private void HideObjects(bool setTo) 
+    // hide/unhide objects in scene
+    private void ShowObjects(bool setTo, string tag) 
     {
-        // deactivate child objects to parent is always active and can be found
-        toHide = GameObject.FindGameObjectsWithTag("Parents");
+        // deactivate child objects so parent is always active and can be found
+        toHide = GameObject.FindGameObjectsWithTag(tag);
         foreach (GameObject obj in toHide)
         {
             foreach (Transform child in obj.transform)
