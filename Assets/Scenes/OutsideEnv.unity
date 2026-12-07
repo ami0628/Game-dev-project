@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
-  m_IndirectSpecularColor: {r: 0.18028378, g: 0.22571412, b: 0.30692285, a: 1}
+  m_IndirectSpecularColor: {r: 0.18028331, g: 0.2257133, b: 0.3069217, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -19543,7 +19543,7 @@ GameObject:
   - component: {fileID: 829658062}
   m_Layer: 0
   m_Name: O2 Tanks
-  m_TagString: Parents
+  m_TagString: Ship Obj Parent
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -21355,7 +21355,7 @@ GameObject:
   - component: {fileID: 912343796}
   m_Layer: 0
   m_Name: Panel
-  m_TagString: Parents
+  m_TagString: Ship Obj Parent
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -33021,6 +33021,7 @@ MonoBehaviour:
   - {fileID: 441362051}
   - {fileID: 1813630215}
   - {fileID: 829658061}
+  - {fileID: 1899797976}
 --- !u!4 &1392122159
 Transform:
   m_ObjectHideFlags: 0
@@ -48139,7 +48140,7 @@ GameObject:
   - component: {fileID: 1899797977}
   m_Layer: 0
   m_Name: resources
-  m_TagString: Untagged
+  m_TagString: Outside Obj Parent
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -53481,6 +53482,7 @@ SceneRoots:
   - {fileID: 1517306025}
   - {fileID: 829658062}
   - {fileID: 912343796}
+  - {fileID: 1899797977}
   - {fileID: 623630827}
   - {fileID: 441362055}
   - {fileID: 1813630218}
@@ -53496,4 +53498,3 @@ SceneRoots:
   - {fileID: 374711780}
   - {fileID: 1819913076}
   - {fileID: 1398516230}
-  - {fileID: 1899797977}
