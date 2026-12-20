@@ -6,16 +6,16 @@ public class AlienSpawnSpread : MonoBehaviour
 {
 
     public GameObject itemToSpread;
-    [SerializeField] public int numItemsToSpawn = 10;
+    public int numItemsToSpawn = 10;
 
-    public float xSpread = 10;
-    public float ySpread = 10;
-    public float zSpread = 0;
+    public float xSpread = 100;
+    public float ySpread = 0;
+    public float zSpread = 100;
 
     // Start is called before the first frame update
     void Start()
     {
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < numItemsToSpawn; i++)
         {
             spreadItem();
         }
@@ -23,7 +23,7 @@ public class AlienSpawnSpread : MonoBehaviour
 
     void spreadItem()
     {
-        Vector3 randPosition = new Vector3(Random.Range(-xSpread, xSpread), Random.Range(-ySpread, ySpread), zSpread) + transform.position;
+        Vector3 randPosition = new Vector3(Random.Range(-xSpread, xSpread), ySpread, Random.Range(-zSpread, zSpread)) + transform.position;
         GameObject clone = Instantiate(itemToSpread, randPosition, Quaternion.identity);
     }
 }
