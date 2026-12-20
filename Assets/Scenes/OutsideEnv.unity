@@ -12599,9 +12599,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemToSpread: {fileID: 348853217}
   numItemsToSpawn: 10
-  xSpread: 50
-  ySpread: 50
-  zSpread: 0
+  xSpread: 100
+  ySpread: 0
+  zSpread: 100
 --- !u!1001 &562550843
 PrefabInstance:
   m_ObjectHideFlags: 0
