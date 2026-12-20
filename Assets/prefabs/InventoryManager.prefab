@@ -1,0 +1,127 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7697891089902757792
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1269676279940835798}
+  - component: {fileID: 3762797498068317219}
+  - component: {fileID: 950535202834768018}
+  m_Layer: 0
+  m_Name: InventoryManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1269676279940835798
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7697891089902757792}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 368.75, y: 428.985, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3762797498068317219
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7697891089902757792}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61de3d90883cc435fa772684bd38b8d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  startOpen: 0
+  objectives:
+  - title: Stay alive
+    overview: Oxygen runs out outside the ship. Keep your supplies topped up.
+    subtasks:
+    - id: o2
+      text: Pick up an oxygen tank
+      required: 1
+      progress: 0
+    - id: medkit
+      text: Find the first-aid kit when your health gets low
+      required: 1
+      progress: 0
+    - id: aliens
+      text: Don't aggrevate the aliens
+      required: 1
+      progress: 0
+  - title: Repair the ship generator
+    overview: The ship generator is badly damaged. Venture outside and find the resource
+      that will restore its functionality for takeoff.
+    subtasks:
+    - id: collect
+      text: Collect the generator electricity sourc
+      required: 1
+      progress: 0
+    - id: gen
+      text: Repair the navigation panel
+      required: 1
+      progress: 0
+  - title: Repair the ship navigation
+    overview: The ship's navigation screen was split apart. Venture outside and find
+      the resource that will restore its functionality for takeoff.
+    subtasks:
+    - id: collect
+      text: Collect the navigation conductor panel
+      required: 1
+      progress: 0
+    - id: collect
+      text: Collect the navigation screen panel
+      required: 1
+      progress: 0
+    - id: gen
+      text: Repair the navigation panel
+      required: 1
+      progress: 0
+  - title: Repair the ships' engine
+    overview: The ship's engine components have been scattered. Venture outside and
+      find the resource that will restore its functionality for takeoff.
+    subtasks:
+    - id: collect
+      text: Collect the engine cog
+      required: 1
+      progress: 0
+    - id: collect
+      text: Collect the engine motor
+      required: 1
+      progress: 0
+    - id: gen
+      text: Repair the engine
+      required: 1
+      progress: 0
+--- !u!114 &950535202834768018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7697891089902757792}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f47f31f0864b74e1285360c4e4b0ca70, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  testItems:
+  - {fileID: 11400000, guid: 0b71eed3f35954a91b4abcae3e1177c2, type: 2}
+  - {fileID: 11400000, guid: e0a269971642d4d2a920e60df2233726, type: 2}
+  - {fileID: 11400000, guid: 4953f9f80d7f448b9a2af403d8ffd551, type: 2}
+  - {fileID: 11400000, guid: 58c3e96fd17ac4980900f64a9b6facf7, type: 2}
+  - {fileID: 11400000, guid: 9879a627accf640b19590bf4f884a41d, type: 2}
+  - {fileID: 11400000, guid: af0c53fc7f6414a5e9593c019055bffb, type: 2}

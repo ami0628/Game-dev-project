@@ -1,55 +1,228 @@
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 using TMPro;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
 
+[System.Serializable]
+public class MenuSubTask
+{
+    public string id;
+    public string text;
+    public int required = 1;
+    [HideInInspector] public int progress;
+    public bool Done { get { return progress >= required; } }
+}
+
+[System.Serializable]
+public class MenuObjective
+{
+    public string title;
+    [TextArea] public string overview;
+    public MenuSubTask[] subtasks;
+}
+
 public class InventoryManager : MonoBehaviour
 {
     public static InventoryManager Instance;
-    public bool startOpen = true;   // untick later; press I to open/close
+    public static bool IsOpen;                 // player scripts can check this
+    public static float Sensitivity = 1f;      // player look script can multiply by this
+
+    public bool startOpen = true;
+
+    // objectives edited in inspector
+    public MenuObjective[] objectives = DefaultObjectives();   
 
     readonly Dictionary<ItemData, int> items = new Dictionary<ItemData, int>();
     ItemData selected;
 
+    const int TabCount = 4;
     GameObject window;
-    readonly GameObject[] pages = new GameObject[3];
-    readonly Image[] tabImgs = new Image[3];
+    readonly GameObject[] pages = new GameObject[TabCount];
+    readonly Image[] tabImgs = new Image[TabCount];
     RectTransform grid;
     Image detailIcon;
-    TMP_Text title, type, desc, volText;
+    TMP_Text title, type, desc, objText, controlsText, volLabel, sensLabel;
     Button drop;
+    readonly Dictionary<string, TMP_Text> bindLabels = new Dictionary<string, TMP_Text>();
+    string rebinding;
+    int rebindFrame;
     bool cursorSaved;
     CursorLockMode prevLock;
     bool prevVisible;
 
     static readonly Color PanelCol = new Color(0.03f, 0.08f, 0.13f, 0.95f);
+    static readonly Color DarkCol = new Color(0f, 0f, 0f, 0.35f);
     static readonly Color SlotCol = new Color(0.10f, 0.25f, 0.35f, 1f);
     static readonly Color SelCol = new Color(0.20f, 0.60f, 0.80f, 1f);
 
+    // ================= KEY BINDINGS =================
+    public static readonly string[] Actions =
+        { "Move Forward", "Move Back", "Move Left", "Move Right", "Jump", "Interact", "Inventory" };
+    static readonly string[] DefaultKeys = { "W", "S", "A", "D", "Space", "E", "I" };
+    static Dictionary<string, string> binds;
+
+    static void LoadBinds()
+    {
+        binds = new Dictionary<string, string>();
+        for (int i = 0; i < Actions.Length; i++)
+            binds[Actions[i]] = PlayerPrefs.GetString("bind_" + Actions[i], DefaultKeys[i]);
+    }
+
+    public static string Bound(string action)
+    {
+        if (binds == null) LoadBinds();
+        string k;
+        return binds.TryGetValue(action, out k) ? k : "";
+    }
+
+    static void SetBind(string action, string key)
+    {
+        if (binds == null) LoadBinds();
+        string old = binds[action];
+        foreach (var a in Actions)               // if another action uses this key, swap
+            if (a != action && binds[a] == key) { binds[a] = old; PlayerPrefs.SetString("bind_" + a, old); }
+        binds[action] = key;
+        PlayerPrefs.SetString("bind_" + action, key);
+        PlayerPrefs.Save();
+    }
+
+    static void ResetBinds()
+    {
+        foreach (var a in Actions) PlayerPrefs.DeleteKey("bind_" + a);
+        LoadBinds();
+    }
+
+    // use these from your player scripts: InventoryManager.Pressed("Jump")
+    public static bool Pressed(string action) { return Down(Bound(action)); }
+    public static bool Held(string action) { return Hold(Bound(action)); }
+
+    static bool Down(string keyName)
+    {
+#if ENABLE_INPUT_SYSTEM
+        Key k;
+        var kb = Keyboard.current;
+        return kb != null && System.Enum.TryParse<Key>(keyName, out k) && kb[k].wasPressedThisFrame;
+#else
+        KeyCode k;
+        return System.Enum.TryParse<KeyCode>(keyName, out k) && Input.GetKeyDown(k);
+#endif
+    }
+
+    static bool Hold(string keyName)
+    {
+#if ENABLE_INPUT_SYSTEM
+        Key k;
+        var kb = Keyboard.current;
+        return kb != null && System.Enum.TryParse<Key>(keyName, out k) && kb[k].isPressed;
+#else
+        KeyCode k;
+        return System.Enum.TryParse<KeyCode>(keyName, out k) && Input.GetKey(k);
+#endif
+    }
+
+    static string PollAnyKey()
+    {
+#if ENABLE_INPUT_SYSTEM
+        var kb = Keyboard.current;
+        if (kb == null) return null;
+        foreach (var kc in kb.allKeys)
+            if (kc.wasPressedThisFrame) return kc.keyCode.ToString();
+        return null;
+#else
+        foreach (KeyCode kc in System.Enum.GetValues(typeof(KeyCode)))
+        {
+            string n = kc.ToString();
+            if (n.StartsWith("Mouse") || n.StartsWith("Joystick")) continue;
+            if (Input.GetKeyDown(kc)) return n;
+        }
+        return null;
+#endif
+    }
+
+    // ================= DEFAULT OBJECTIVES =================
+    static MenuSubTask T(string id, string text, int req = 1)
+    {
+        return new MenuSubTask { id = id, text = text, required = req };
+    }
+
+    static MenuObjective[] DefaultObjectives()
+    {
+        return new[]
+        {
+            new MenuObjective
+            {
+                title = "Stay alive",
+                overview = "Oxygen runs out outside the ship. Keep your supplies topped up.",
+                subtasks = new[]
+                {
+                    T("o2", "Pick up an oxygen tank"),
+                    T("medkit", "If your health gets low, find the first-aid kit")
+                }
+            },
+            new MenuObjective
+            {
+                title = "Repair the ship generator",
+                overview = "The ship generator is badly damaged. Venture outside and find the resource that will restore its functionality for takeoff.",
+                subtasks = new[]
+                {
+                    T("collect", "Collect the generator electricity source", 1),
+                    T("gen", "Repair the generator inside the ship"),
+                }
+            },
+            new MenuObjective
+            {
+                title = "Repair the ship navigation",
+                overview = "The ship's navigation screen was split apart. Venture outside and find the resource that will restore its functionality for takeoff.",
+                subtasks = new[]
+                {
+                    T("collect", "Collect the navigation conductor panel", 1),
+                    T("collect", "Collect the navigation screen panel", 1),
+                    T("nav", "Repair the navigation panel"),
+                }
+            },
+            new MenuObjective
+            {
+                title = "Repair the ships' engine",
+                overview = "The ship's engine components have been scattered. Venture outside and find the resource that will restore its functionality for takeoff.",
+                subtasks = new[]
+                {
+                    T("collect", "Collect the engine cog", 1),
+                    T("collect", "Collect the engine motor", 1),
+                    T("engine", "Repair the engine"),
+                }
+            },
+            
+        };
+    }
+
+    // ================= LIFECYCLE =================
     void Awake()
     {
         Instance = this;
+        Sensitivity = PlayerPrefs.GetFloat("sens", 1f);
+        AudioListener.volume = PlayerPrefs.GetFloat("vol", 1f);
         Build();
         Refresh();
+        RefreshObjectives();
+        RefreshBindLabels();
         ShowTab(0);
         SetOpen(startOpen);
     }
 
     void Update()
     {
-        bool pressed;
-#if ENABLE_INPUT_SYSTEM
-        pressed = Keyboard.current != null && Keyboard.current.iKey.wasPressedThisFrame;
-#else
-        pressed = Input.GetKeyDown(KeyCode.I);
-#endif
-        if (pressed) SetOpen(!window.activeSelf);
+        if (rebinding != null) { HandleRebind(); return; }
+
+        if (Pressed("Inventory")) SetOpen(!window.activeSelf);
+        else if (window.activeSelf && Down("Escape")) SetOpen(false);
     }
 
-    // ---------- public API ----------
+    // ================= PUBLIC API =================
     public void AddItem(ItemData d, int n = 1)
     {
         items[d] = (items.ContainsKey(d) ? items[d] : 0) + n;
@@ -64,7 +237,38 @@ public class InventoryManager : MonoBehaviour
         Refresh();
     }
 
-    // ---------- helpers ----------
+    MenuSubTask Find(string id)
+    {
+        foreach (var o in objectives)
+        {
+            if (o.subtasks == null) continue;
+            foreach (var s in o.subtasks) if (s.id == id) return s;
+        }
+        Debug.LogWarning("InventoryManager: no subtask with id '" + id + "'");
+        return null;
+    }
+
+    public void SetProgress(string id, int value)
+    {
+        var s = Find(id);
+        if (s == null) return;
+        s.progress = Mathf.Clamp(value, 0, s.required);
+        RefreshObjectives();
+    }
+
+    public void AddProgress(string id, int amount = 1)
+    {
+        var s = Find(id);
+        if (s != null) SetProgress(id, s.progress + amount);
+    }
+
+    public void CompleteSubtask(string id)
+    {
+        var s = Find(id);
+        if (s != null) SetProgress(id, s.required);
+    }
+
+    // ================= UI HELPERS =================
     RectTransform R(string n, Transform p, Vector2 amin, Vector2 amax, Vector2 omin, Vector2 omax)
     {
         var rt = new GameObject(n, typeof(RectTransform)).GetComponent<RectTransform>();
@@ -89,7 +293,7 @@ public class InventoryManager : MonoBehaviour
         return t;
     }
 
-    Button Btn(RectTransform rt, Color c, string label, UnityEngine.Events.UnityAction action)
+    Button Btn(RectTransform rt, Color c, string label, UnityAction action)
     {
         var img = Box(rt, c);
         var b = rt.gameObject.AddComponent<Button>();
@@ -99,7 +303,51 @@ public class InventoryManager : MonoBehaviour
         return b;
     }
 
-    // ---------- build the whole UI ----------
+    // scrollable text box (used for Objectives and Controls)
+    TMP_Text ScrollText(RectTransform page, float size)
+    {
+        var root = R("Scroll", page, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        Box(root, DarkCol);
+        var view = R("View", root, Vector2.zero, Vector2.one, new Vector2(14, 10), new Vector2(-14, -10));
+        view.gameObject.AddComponent<RectMask2D>();
+        var content = R("Content", view, new Vector2(0, 1), Vector2.one, Vector2.zero, Vector2.zero);
+        content.pivot = new Vector2(0.5f, 1);
+        var t = Txt(content, size, TextAlignmentOptions.TopLeft);
+        t.richText = true;
+        var fit = content.gameObject.AddComponent<ContentSizeFitter>();
+        fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        var sr = root.gameObject.AddComponent<ScrollRect>();
+        sr.viewport = view; sr.content = content;
+        sr.horizontal = false; sr.vertical = true;
+        sr.movementType = ScrollRect.MovementType.Clamped;
+        sr.scrollSensitivity = 30f;
+        return t;
+    }
+
+    Slider MakeSlider(RectTransform parent, Vector2 amin, Vector2 amax, Vector2 omin, Vector2 omax,
+                      float min, float max, float val, UnityAction<float> onChange)
+    {
+        var root = R("Slider", parent, amin, amax, omin, omax);
+        Box(root, Color.clear);   // makes the whole bar clickable
+        Box(R("Background", root, new Vector2(0, 0.25f), new Vector2(1, 0.75f), Vector2.zero, Vector2.zero), SlotCol);
+        var fillArea = R("FillArea", root, new Vector2(0, 0.25f), new Vector2(1, 0.75f), Vector2.zero, Vector2.zero);
+        var fill = R("Fill", fillArea, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        Box(fill, SelCol);
+        var handleArea = R("HandleArea", root, Vector2.zero, Vector2.one, new Vector2(10, 0), new Vector2(-10, 0));
+        var handle = R("Handle", handleArea, Vector2.zero, new Vector2(0, 1), Vector2.zero, Vector2.zero);
+        handle.sizeDelta = new Vector2(20, 0);
+        var hImg = Box(handle, Color.white);
+
+        var s = root.gameObject.AddComponent<Slider>();
+        s.fillRect = fill; s.handleRect = handle; s.targetGraphic = hImg;
+        s.direction = Slider.Direction.LeftToRight;
+        s.minValue = min; s.maxValue = max;
+        s.SetValueWithoutNotify(val);
+        s.onValueChanged.AddListener(onChange);
+        return s;
+    }
+
+    // ================= BUILD UI =================
     void Build()
     {
         var cgo = new GameObject("InventoryCanvas");
@@ -114,36 +362,31 @@ public class InventoryManager : MonoBehaviour
         cgo.AddComponent<GraphicRaycaster>();
 
         var wrt = R("Window", cgo.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                    new Vector2(-380, -220), new Vector2(380, 220));
+                    new Vector2(-450, -260), new Vector2(450, 260));
         Box(wrt, PanelCol);
         window = wrt.gameObject;
 
-        // tabs
-        string[] names = { "INVENTORY", "ALBUM", "SETTINGS" };
-        for (int i = 0; i < 3; i++)
+        string[] names = { "INVENTORY", "OBJECTIVES", "CONTROLS", "SETTINGS" };
+        for (int i = 0; i < TabCount; i++)
         {
             int idx = i;
             var trt = R("Tab" + i, wrt, new Vector2(0, 1), new Vector2(0, 1),
-                        new Vector2(12 + i * 130, -52), new Vector2(136 + i * 130, -12));
+                        new Vector2(12 + i * 156, -52), new Vector2(162 + i * 156, -12));
             var b = Btn(trt, SlotCol, names[i], () => ShowTab(idx));
             tabImgs[i] = (Image)b.targetGraphic;
-
-            var page = R("Page" + i, wrt, Vector2.zero, Vector2.one, new Vector2(12, 12), new Vector2(-12, -60));
-            pages[i] = page.gameObject;
+            pages[i] = R("Page" + i, wrt, Vector2.zero, Vector2.one, new Vector2(12, 12), new Vector2(-12, -60)).gameObject;
         }
 
-        BuildInventoryPage(pages[0].GetComponent<RectTransform>());
-
-        Txt(R("Text", pages[1].transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero),
-            28, TextAlignmentOptions.Center, "ALBUM - COMING SOON");
-
-        BuildSettingsPage(pages[2].GetComponent<RectTransform>());
+        BuildInventoryPage((RectTransform)pages[0].transform);
+        objText = ScrollText((RectTransform)pages[1].transform, 20);
+        controlsText = ScrollText((RectTransform)pages[2].transform, 22);
+        BuildSettingsPage((RectTransform)pages[3].transform);
     }
 
     void BuildInventoryPage(RectTransform p)
     {
         var left = R("Slots", p, Vector2.zero, new Vector2(0.5f, 1), Vector2.zero, new Vector2(-4, 0));
-        Box(left, new Color(0, 0, 0, 0.35f));
+        Box(left, DarkCol);
         grid = R("Grid", left, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
         var g = grid.gameObject.AddComponent<GridLayoutGroup>();
         g.cellSize = new Vector2(64, 64);
@@ -151,7 +394,7 @@ public class InventoryManager : MonoBehaviour
         g.padding = new RectOffset(8, 8, 8, 8);
 
         var right = R("Details", p, new Vector2(0.5f, 0), Vector2.one, new Vector2(4, 0), Vector2.zero);
-        Box(right, new Color(0, 0, 0, 0.35f));
+        Box(right, DarkCol);
 
         detailIcon = Box(R("Icon", right, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -92), new Vector2(92, -12)), Color.white);
         detailIcon.preserveAspect = true;
@@ -165,49 +408,163 @@ public class InventoryManager : MonoBehaviour
 
     void BuildSettingsPage(RectTransform p)
     {
-        Txt(R("VolLabel", p, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-150, -80), new Vector2(150, -30)),
-            28, TextAlignmentOptions.Center, "VOLUME");
-        volText = Txt(R("VolText", p, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-60, -160), new Vector2(60, -100)),
-                      32, TextAlignmentOptions.Center);
-        Btn(R("Minus", p, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-160, -160), new Vector2(-80, -100)),
-            SlotCol, "-", () => ChangeVolume(-0.1f));
-        Btn(R("Plus", p, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(80, -160), new Vector2(160, -100)),
-            SlotCol, "+", () => ChangeVolume(0.1f));
-        ChangeVolume(0);
+        // ---- left: audio + mouse ----
+        var left = R("Sliders", p, Vector2.zero, new Vector2(0.45f, 1), Vector2.zero, new Vector2(-4, 0));
+        Box(left, DarkCol);
+
+        volLabel = Txt(R("VolLabel", left, new Vector2(0, 1), Vector2.one, new Vector2(16, -46), new Vector2(-16, -16)),
+                       22, TextAlignmentOptions.MidlineLeft);
+        MakeSlider(left, new Vector2(0, 1), Vector2.one, new Vector2(16, -88), new Vector2(-16, -56),
+                   0f, 1f, AudioListener.volume, SetVolume);
+        SetVolume(AudioListener.volume);
+
+        sensLabel = Txt(R("SensLabel", left, new Vector2(0, 1), Vector2.one, new Vector2(16, -146), new Vector2(-16, -116)),
+                        22, TextAlignmentOptions.MidlineLeft);
+        MakeSlider(left, new Vector2(0, 1), Vector2.one, new Vector2(16, -188), new Vector2(-16, -156),
+                   0.1f, 3f, Sensitivity, SetSens);
+        SetSens(Sensitivity);
+
+        // ---- right: key bindings ----
+        var right = R("Keys", p, new Vector2(0.45f, 0), Vector2.one, new Vector2(4, 0), Vector2.zero);
+        Box(right, DarkCol);
+        Txt(R("Header", right, new Vector2(0, 1), Vector2.one, new Vector2(16, -46), new Vector2(-16, -16)),
+            22, TextAlignmentOptions.MidlineLeft, "KEY BINDINGS  (click, then press a key)");
+
+        for (int i = 0; i < Actions.Length; i++)
+        {
+            string a = Actions[i];
+            float top = -56 - i * 44;
+            var row = R("Row" + i, right, new Vector2(0, 1), Vector2.one, new Vector2(16, top - 38), new Vector2(-16, top));
+            Txt(R("Name", row, Vector2.zero, new Vector2(0.55f, 1), Vector2.zero, Vector2.zero), 20, TextAlignmentOptions.MidlineLeft, a);
+            var b = Btn(R("Key", row, new Vector2(0.55f, 0), Vector2.one, Vector2.zero, Vector2.zero), SlotCol, "", () => StartRebind(a));
+            bindLabels[a] = b.GetComponentInChildren<TMP_Text>();
+        }
+
+        Btn(R("Reset", right, Vector2.zero, new Vector2(1, 0), new Vector2(16, 12), new Vector2(-16, 52)),
+            new Color(0.1f, 0.4f, 0.55f), "RESET TO DEFAULTS", () => { ResetBinds(); RefreshBindLabels(); RefreshControls(); });
     }
 
-    // ---------- logic ----------
-    void ChangeVolume(float d)
+    // ================= SETTINGS LOGIC =================
+    void SetVolume(float v)
     {
-        AudioListener.volume = Mathf.Clamp01(AudioListener.volume + d);
-        volText.text = Mathf.RoundToInt(AudioListener.volume * 100) + "%";
+        AudioListener.volume = v;
+        PlayerPrefs.SetFloat("vol", v);
+        volLabel.text = "VOLUME   " + Mathf.RoundToInt(v * 100) + "%";
     }
 
+    void SetSens(float v)
+    {
+        Sensitivity = v;
+        PlayerPrefs.SetFloat("sens", v);
+        sensLabel.text = "MOUSE SENSITIVITY   " + v.ToString("0.0") + "x";
+    }
+
+    void StartRebind(string action)
+    {
+        rebinding = action;
+        rebindFrame = Time.frameCount;
+        bindLabels[action].text = "press a key...";
+    }
+
+    void HandleRebind()
+    {
+        if (Time.frameCount == rebindFrame) return;
+        string k = PollAnyKey();
+        if (k == null) return;
+        if (k != "Escape") SetBind(rebinding, k);   // Escape cancels
+        rebinding = null;
+        RefreshBindLabels();
+        RefreshControls();
+    }
+
+    void RefreshBindLabels()
+    {
+        foreach (var a in Actions)
+            if (bindLabels.ContainsKey(a)) bindLabels[a].text = Bound(a);
+    }
+
+    // ================= PAGE CONTENT =================
     void ShowTab(int idx)
     {
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < TabCount; i++)
         {
             pages[i].SetActive(i == idx);
             tabImgs[i].color = i == idx ? SelCol : SlotCol;
         }
+        if (idx == 1) RefreshObjectives();
+        if (idx == 2) RefreshControls();
     }
 
+    void RefreshObjectives()
+    {
+        if (objText == null) return;
+        int total = 0, done = 0;
+        foreach (var o in objectives)
+            if (o.subtasks != null) foreach (var s in o.subtasks) { total++; if (s.Done) done++; }
+
+        var sb = new StringBuilder();
+        sb.AppendLine("<color=#999999>Tasks complete: " + done + " / " + total + "</color>");
+        sb.AppendLine();
+
+        foreach (var o in objectives)
+        {
+            int d = 0, n = o.subtasks == null ? 0 : o.subtasks.Length;
+            if (n > 0) foreach (var s in o.subtasks) if (s.Done) d++;
+            string col = (n > 0 && d == n) ? "#66FF99" : "#7FD8FF";
+
+            sb.AppendLine("<size=130%><color=" + col + ">" + o.title.ToUpper() + "</color></size>   <color=#999999>(" + d + "/" + n + ")</color>");
+            sb.AppendLine("<color=#BBBBBB>" + o.overview + "</color>");
+            sb.AppendLine();
+            if (o.subtasks != null)
+                foreach (var s in o.subtasks)
+                {
+                    string prog = s.required > 1 ? "  (" + Mathf.Min(s.progress, s.required) + "/" + s.required + ")" : "";
+                    sb.AppendLine(s.Done
+                        ? "   <color=#66FF99>[x]  " + s.text + prog + "</color>"
+                        : "   [  ]  " + s.text + prog);
+                }
+            sb.AppendLine();
+            sb.AppendLine();
+        }
+        objText.text = sb.ToString();
+    }
+
+    void RefreshControls()
+    {
+        if (controlsText == null) return;
+        var sb = new StringBuilder();
+        sb.AppendLine("<size=130%><color=#7FD8FF>KEYBOARD CONTROLS</color></size>");
+        sb.AppendLine();
+        foreach (var a in Actions)
+            sb.AppendLine(a + "<pos=45%><color=#FFD27F>" + Bound(a) + "</color>");
+        sb.AppendLine();
+        sb.AppendLine("Look around<pos=45%><color=#FFD27F>Mouse</color>");
+        sb.AppendLine("Close menu<pos=45%><color=#FFD27F>Escape</color>");
+        sb.AppendLine();
+        sb.AppendLine("<color=#999999>Change keys in the SETTINGS tab.</color>");
+        controlsText.text = sb.ToString();
+    }
+
+    // ================= WINDOW =================
     void SetOpen(bool open)
     {
         window.SetActive(open);
+        IsOpen = open;
         if (open)
         {
             if (!cursorSaved) { prevLock = Cursor.lockState; prevVisible = Cursor.visible; cursorSaved = true; }
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
-        else if (cursorSaved)
+        else
         {
-            Cursor.lockState = prevLock;
-            Cursor.visible = prevVisible;
+            rebinding = null;
+            RefreshBindLabels();
+            if (cursorSaved) { Cursor.lockState = prevLock; Cursor.visible = prevVisible; }
         }
     }
 
+    // ================= INVENTORY =================
     void Refresh()
     {
         foreach (Transform c in grid) { c.gameObject.SetActive(false); Destroy(c.gameObject); }
