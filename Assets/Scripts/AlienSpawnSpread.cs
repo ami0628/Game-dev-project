@@ -1,10 +1,11 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 public class AlienSpawnSpread : MonoBehaviour
 {
-
+    // drag into inspector
     public GameObject greenAlien;
     public GameObject redAlien;
     public int numItemsToSpawn = 10;
@@ -16,12 +17,13 @@ public class AlienSpawnSpread : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        // randomise number of green and red aliens
         int numGreenAliens = Random.Range(1, numItemsToSpawn - 1);
         int numRedAliens = numItemsToSpawn - numGreenAliens;
 
         for (int i = 0; i < numItemsToSpawn; i++)
         {
-            if(i <= numGreenAliens)
+            if(i < numGreenAliens)
             {
                 spreadItem(greenAlien);
             }
@@ -34,7 +36,16 @@ public class AlienSpawnSpread : MonoBehaviour
 
     void spreadItem(GameObject alien)
     {
-        Vector3 randPosition = new Vector3(Random.Range(-xSpread, xSpread), ySpread, Random.Range(-zSpread, zSpread)) + transform.position;
-        GameObject clone = Instantiate(alien, randPosition, Quaternion.identity);
+        for (int attempts = 0; attempts < 10; attempts++)
+        {
+            Vector3 randPosition = new Vector3(Random.Range(-xSpread, xSpread), ySpread, Random.Range(-zSpread, zSpread)) + transform.position; // assign random position to each alien (fixed y)
+            if (NavMesh.SamplePosition(randPosition, out NavMeshHit hit, 5f, NavMesh.AllAreas))
+            {
+                GameObject clone = Instantiate(alien, hit.position, Quaternion.identity); // instantiate the game object in scene
+                clone.GetComponent<NavMeshAgent>().Warp(hit.position);
+                return;
+            }
+        }
+        Debug.Log("Suitable spawn location not found");
     }
 }

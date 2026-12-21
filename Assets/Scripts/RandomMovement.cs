@@ -36,11 +36,14 @@ public class RandomMovement : MonoBehaviour
 
             float giveUp = Time.time + 15f;
 
-            while ((agent.pathPending || agent.remainingDistance > agent.stoppingDistance) && Time.time < giveUp)
+            while (agent.isOnNavMesh && (agent.pathPending || agent.remainingDistance > agent.stoppingDistance) && Time.time < giveUp)
             {
                 yield return null;
             }
-            agent.ResetPath();
+            if (agent.isOnNavMesh)
+            {
+                agent.ResetPath();
+            }
 
             if (Vector3.Distance(start, transform.position) < minDistance)
             {
@@ -55,6 +58,11 @@ public class RandomMovement : MonoBehaviour
 
     void PickDestination()
     {
+        if (!agent.isOnNavMesh)
+        {
+            return;
+        }
+
         float angle = Random.Range(-viewAngle / 2f, viewAngle / 2f);
         Vector3 dir = Quaternion.Euler(0f, angle, 0f) * transform.forward;
         Vector3 target = transform.position + dir * Random.Range(minDistance, range);
