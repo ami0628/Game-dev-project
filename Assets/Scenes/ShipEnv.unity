@@ -1161,8 +1161,64 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7810724607506198852, guid: c95a77c6046eb6a42a20b19c0db08441, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 235633801}
+    - targetCorrespondingSourceObject: {fileID: 7810724607506198852, guid: c95a77c6046eb6a42a20b19c0db08441, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 235633802}
   m_SourcePrefab: {fileID: 100100000, guid: c95a77c6046eb6a42a20b19c0db08441, type: 3}
+--- !u!1 &235633800 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7810724607506198852, guid: c95a77c6046eb6a42a20b19c0db08441, type: 3}
+  m_PrefabInstance: {fileID: 235633787}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &235633801
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 235633800}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 6, y: 6, z: 6}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &235633802
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 235633800}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63eb9d798c6db48c086213e065652884, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  panelName: Navigation
+  requiredItems:
+  - {fileID: 11400000, guid: 58c3e96fd17ac4980900f64a9b6facf7, type: 2}
+  - {fileID: 11400000, guid: 9879a627accf640b19590bf4f884a41d, type: 2}
+  objectiveId: nav
+  playerResources: {fileID: 1354701360}
+  panelRenderer: {fileID: 0}
+  interactionText: {fileID: 371729493}
+  winPanel: {fileID: 2050573440}
+  resourcesRequired: 2
+  brokenColor: {r: 1, g: 0, b: 0, a: 1}
+  repairedColor: {r: 0, g: 1, b: 0, a: 1}
 --- !u!1 &241776152
 GameObject:
   m_ObjectHideFlags: 0
@@ -1875,7 +1931,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 200, y: 50}
+  m_SizeDelta: {x: 900, y: 120}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &371729492
 CanvasRenderer:
@@ -4845,8 +4901,64 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8896030791605250708, guid: f09d59cd08908304e87ffeaf3f3bdb11, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 915289201}
+    - targetCorrespondingSourceObject: {fileID: 8896030791605250708, guid: f09d59cd08908304e87ffeaf3f3bdb11, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 915289202}
   m_SourcePrefab: {fileID: 100100000, guid: f09d59cd08908304e87ffeaf3f3bdb11, type: 3}
+--- !u!1 &915289200 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8896030791605250708, guid: f09d59cd08908304e87ffeaf3f3bdb11, type: 3}
+  m_PrefabInstance: {fileID: 915289181}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &915289201
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 915289200}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 3, y: 3, z: 3}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &915289202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 915289200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63eb9d798c6db48c086213e065652884, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  panelName: Engine
+  requiredItems:
+  - {fileID: 11400000, guid: e0a269971642d4d2a920e60df2233726, type: 2}
+  - {fileID: 11400000, guid: 4953f9f80d7f448b9a2af403d8ffd551, type: 2}
+  objectiveId: engine
+  playerResources: {fileID: 1354701360}
+  panelRenderer: {fileID: 0}
+  interactionText: {fileID: 371729493}
+  winPanel: {fileID: 2050573440}
+  resourcesRequired: 2
+  brokenColor: {r: 1, g: 0, b: 0, a: 1}
+  repairedColor: {r: 0, g: 1, b: 0, a: 1}
 --- !u!1 &919692032
 GameObject:
   m_ObjectHideFlags: 0
@@ -5839,8 +5951,63 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3254894813284930676, guid: a246fcff6ac7544fea53201e477bd255, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 977195801}
+    - targetCorrespondingSourceObject: {fileID: 3254894813284930676, guid: a246fcff6ac7544fea53201e477bd255, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 977195802}
   m_SourcePrefab: {fileID: 100100000, guid: a246fcff6ac7544fea53201e477bd255, type: 3}
+--- !u!1 &977195800 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3254894813284930676, guid: a246fcff6ac7544fea53201e477bd255, type: 3}
+  m_PrefabInstance: {fileID: 977195787}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &977195801
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 977195800}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 35, y: 50, z: 35}
+  m_Center: {x: 0, y: 18, z: 0}
+--- !u!114 &977195802
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 977195800}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63eb9d798c6db48c086213e065652884, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  panelName: Generator
+  requiredItems:
+  - {fileID: 11400000, guid: 0b71eed3f35954a91b4abcae3e1177c2, type: 2}
+  objectiveId: gen
+  playerResources: {fileID: 1354701360}
+  panelRenderer: {fileID: 0}
+  interactionText: {fileID: 371729493}
+  winPanel: {fileID: 2050573440}
+  resourcesRequired: 1
+  brokenColor: {r: 1, g: 0, b: 0, a: 1}
+  repairedColor: {r: 0, g: 1, b: 0, a: 1}
 --- !u!1 &987682650
 GameObject:
   m_ObjectHideFlags: 0
@@ -11608,8 +11775,64 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7810724607506198852, guid: c95a77c6046eb6a42a20b19c0db08441, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 235633801}
+    - targetCorrespondingSourceObject: {fileID: 7810724607506198852, guid: c95a77c6046eb6a42a20b19c0db08441, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 235633802}
   m_SourcePrefab: {fileID: 100100000, guid: c95a77c6046eb6a42a20b19c0db08441, type: 3}
+--- !u!1 &235633800 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7810724607506198852, guid: c95a77c6046eb6a42a20b19c0db08441, type: 3}
+  m_PrefabInstance: {fileID: 235633787}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &235633801
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 235633800}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 6, y: 6, z: 6}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &235633802
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 235633800}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63eb9d798c6db48c086213e065652884, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  panelName: Navigation
+  requiredItems:
+  - {fileID: 11400000, guid: 58c3e96fd17ac4980900f64a9b6facf7, type: 2}
+  - {fileID: 11400000, guid: 9879a627accf640b19590bf4f884a41d, type: 2}
+  objectiveId: nav
+  playerResources: {fileID: 1354701360}
+  panelRenderer: {fileID: 0}
+  interactionText: {fileID: 371729493}
+  winPanel: {fileID: 2050573440}
+  resourcesRequired: 2
+  brokenColor: {r: 1, g: 0, b: 0, a: 1}
+  repairedColor: {r: 0, g: 1, b: 0, a: 1}
 --- !u!4 &2067927867 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7435042802796293118, guid: c95a77c6046eb6a42a20b19c0db08441, type: 3}

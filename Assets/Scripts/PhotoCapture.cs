@@ -28,7 +28,9 @@ public class PhotoCapture : MonoBehaviour
 
      private void Update()
     {
-        if(Input.GetKeyDown(KeyCode.C))
+        if (InventoryManager.IsOpen) return;
+
+        if(InventoryManager.Pressed("Photo"))
         {
 
             // toggle camera

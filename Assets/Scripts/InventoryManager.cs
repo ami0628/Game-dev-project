@@ -46,14 +46,18 @@ public class InventoryManager : MonoBehaviour
     readonly Image[] tabImgs = new Image[TabCount];
     RectTransform grid;
     Image detailIcon;
-    TMP_Text title, type, desc, objText, controlsText, volLabel, sensLabel;
-    Button drop;
+    TMP_Text title, type, desc, statusText, objText, controlsText, volLabel, sensLabel;
+    Button useBtn;
+    string statusMessage = "";
+    Color statusColor = new Color(0.4f, 1f, 0.6f);
     readonly Dictionary<string, TMP_Text> bindLabels = new Dictionary<string, TMP_Text>();
     string rebinding;
     int rebindFrame;
     bool cursorSaved;
     CursorLockMode prevLock;
     bool prevVisible;
+    bool timePaused;
+    float prevTimeScale = 1f;
 
     static readonly Color PanelCol = new Color(0.03f, 0.08f, 0.13f, 0.95f);
     static readonly Color DarkCol = new Color(0f, 0f, 0f, 0.35f);
@@ -62,15 +66,34 @@ public class InventoryManager : MonoBehaviour
 
     // ================= KEY BINDINGS =================
     public static readonly string[] Actions =
-        { "Move Forward", "Move Back", "Move Left", "Move Right", "Jump", "Interact", "Inventory" };
-    static readonly string[] DefaultKeys = { "W", "S", "A", "D", "Space", "E", "I" };
+        { "Move Forward", "Move Back", "Move Left", "Move Right", "Jump", "Strafe", "Crouch", "Interact", "Inventory", "Photo" };
+#if ENABLE_INPUT_SYSTEM
+    static readonly string[] DefaultKeys = { "W", "S", "A", "D", "Space", "LeftShift", "LeftCtrl", "E", "I", "C" };
+#else
+    static readonly string[] DefaultKeys = { "W", "S", "A", "D", "Space", "LeftShift", "LeftControl", "E", "I", "C" };
+#endif
     static Dictionary<string, string> binds;
+
+    static string NormalizeKeyName(string keyName)
+    {
+        if (string.IsNullOrEmpty(keyName)) return "";
+#if ENABLE_INPUT_SYSTEM
+        if (keyName == "LeftControl") return "LeftCtrl";
+        if (keyName == "RightControl") return "RightCtrl";
+        if (keyName == "Return") return "Enter";
+#else
+        if (keyName == "LeftCtrl") return "LeftControl";
+        if (keyName == "RightCtrl") return "RightControl";
+        if (keyName == "Enter") return "Return";
+#endif
+        return keyName;
+    }
 
     static void LoadBinds()
     {
         binds = new Dictionary<string, string>();
         for (int i = 0; i < Actions.Length; i++)
-            binds[Actions[i]] = PlayerPrefs.GetString("bind_" + Actions[i], DefaultKeys[i]);
+            binds[Actions[i]] = NormalizeKeyName(PlayerPrefs.GetString("bind_" + Actions[i], DefaultKeys[i]));
     }
 
     public static string Bound(string action)
@@ -103,25 +126,27 @@ public class InventoryManager : MonoBehaviour
 
     static bool Down(string keyName)
     {
+        keyName = NormalizeKeyName(keyName);
 #if ENABLE_INPUT_SYSTEM
         Key k;
         var kb = Keyboard.current;
-        return kb != null && System.Enum.TryParse<Key>(keyName, out k) && kb[k].wasPressedThisFrame;
+        return kb != null && System.Enum.TryParse<Key>(keyName, out k) && k != Key.None && kb[k].wasPressedThisFrame;
 #else
         KeyCode k;
-        return System.Enum.TryParse<KeyCode>(keyName, out k) && Input.GetKeyDown(k);
+        return System.Enum.TryParse<KeyCode>(keyName, out k) && k != KeyCode.None && Input.GetKeyDown(k);
 #endif
     }
 
     static bool Hold(string keyName)
     {
+        keyName = NormalizeKeyName(keyName);
 #if ENABLE_INPUT_SYSTEM
         Key k;
         var kb = Keyboard.current;
-        return kb != null && System.Enum.TryParse<Key>(keyName, out k) && kb[k].isPressed;
+        return kb != null && System.Enum.TryParse<Key>(keyName, out k) && k != Key.None && kb[k].isPressed;
 #else
         KeyCode k;
-        return System.Enum.TryParse<KeyCode>(keyName, out k) && Input.GetKey(k);
+        return System.Enum.TryParse<KeyCode>(keyName, out k) && k != KeyCode.None && Input.GetKey(k);
 #endif
     }
 
@@ -131,11 +156,12 @@ public class InventoryManager : MonoBehaviour
         var kb = Keyboard.current;
         if (kb == null) return null;
         foreach (var kc in kb.allKeys)
-            if (kc.wasPressedThisFrame) return kc.keyCode.ToString();
+            if (kc.keyCode != Key.None && kc.wasPressedThisFrame) return kc.keyCode.ToString();
         return null;
 #else
         foreach (KeyCode kc in System.Enum.GetValues(typeof(KeyCode)))
         {
+            if (kc == KeyCode.None) continue;
             string n = kc.ToString();
             if (n.StartsWith("Mouse") || n.StartsWith("Joystick")) continue;
             if (Input.GetKeyDown(kc)) return n;
@@ -170,7 +196,7 @@ public class InventoryManager : MonoBehaviour
                 overview = "The ship generator is badly damaged. Venture outside and find the resource that will restore its functionality for takeoff.",
                 subtasks = new[]
                 {
-                    T("collect", "Collect the generator electricity source", 1),
+                    T("collect_gen", "Collect the generator electricity source", 1),
                     T("gen", "Repair the generator inside the ship"),
                 }
             },
@@ -180,8 +206,8 @@ public class InventoryManager : MonoBehaviour
                 overview = "The ship's navigation screen was split apart. Venture outside and find the resource that will restore its functionality for takeoff.",
                 subtasks = new[]
                 {
-                    T("collect", "Collect the navigation conductor panel", 1),
-                    T("collect", "Collect the navigation screen panel", 1),
+                    T("collect_nav_conductor", "Collect the navigation conductor panel", 1),
+                    T("collect_nav_screen", "Collect the navigation screen panel", 1),
                     T("nav", "Repair the navigation panel"),
                 }
             },
@@ -191,8 +217,8 @@ public class InventoryManager : MonoBehaviour
                 overview = "The ship's engine components have been scattered. Venture outside and find the resource that will restore its functionality for takeoff.",
                 subtasks = new[]
                 {
-                    T("collect", "Collect the engine cog", 1),
-                    T("collect", "Collect the engine motor", 1),
+                    T("collect_engine_cog", "Collect the engine cog", 1),
+                    T("collect_engine_motor", "Collect the engine motor", 1),
                     T("engine", "Repair the engine"),
                 }
             },
@@ -203,7 +229,16 @@ public class InventoryManager : MonoBehaviour
     // ================= LIFECYCLE =================
     void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         Instance = this;
+        if (transform.parent != null) transform.SetParent(null);
+        DontDestroyOnLoad(gameObject);
+
         Sensitivity = PlayerPrefs.GetFloat("sens", 1f);
         AudioListener.volume = PlayerPrefs.GetFloat("vol", 1f);
         Build();
@@ -222,9 +257,24 @@ public class InventoryManager : MonoBehaviour
         else if (window.activeSelf && Down("Escape")) SetOpen(false);
     }
 
+    void OnDestroy()
+    {
+        if (timePaused)
+        {
+            Time.timeScale = prevTimeScale;
+            timePaused = false;
+        }
+        if (Instance == this)
+        {
+            IsOpen = false;
+            Instance = null;
+        }
+    }
+
     // ================= PUBLIC API =================
     public void AddItem(ItemData d, int n = 1)
     {
+        if (d == null || n <= 0) return;
         items[d] = (items.ContainsKey(d) ? items[d] : 0) + n;
         Refresh();
     }
@@ -401,9 +451,11 @@ public class InventoryManager : MonoBehaviour
         title = Txt(R("Title", right, new Vector2(0, 1), Vector2.one, new Vector2(12, -130), new Vector2(-12, -98)), 26, TextAlignmentOptions.Left);
         type = Txt(R("Type", right, new Vector2(0, 1), Vector2.one, new Vector2(12, -158), new Vector2(-12, -132)), 18, TextAlignmentOptions.Left);
         type.color = new Color(0.5f, 0.85f, 1f);
-        desc = Txt(R("Desc", right, Vector2.zero, Vector2.one, new Vector2(12, 64), new Vector2(-12, -164)), 18, TextAlignmentOptions.TopLeft);
-        drop = Btn(R("Drop", right, Vector2.zero, new Vector2(1, 0), new Vector2(12, 12), new Vector2(-12, 52)),
-                   new Color(0.1f, 0.4f, 0.55f), "DROP", DropSelected);
+        desc = Txt(R("Desc", right, Vector2.zero, Vector2.one, new Vector2(12, 92), new Vector2(-12, -164)), 18, TextAlignmentOptions.TopLeft);
+        statusText = Txt(R("Status", right, Vector2.zero, new Vector2(1, 0), new Vector2(12, 56), new Vector2(-12, 90)), 15, TextAlignmentOptions.BottomLeft);
+        statusText.color = new Color(1f, 0.82f, 0.5f);
+        useBtn = Btn(R("Use", right, Vector2.zero, new Vector2(1, 0), new Vector2(12, 12), new Vector2(-12, 52)),
+                     new Color(0.1f, 0.4f, 0.55f), "USE", UseSelected);
     }
 
     void BuildSettingsPage(RectTransform p)
@@ -433,11 +485,13 @@ public class InventoryManager : MonoBehaviour
         for (int i = 0; i < Actions.Length; i++)
         {
             string a = Actions[i];
-            float top = -56 - i * 44;
-            var row = R("Row" + i, right, new Vector2(0, 1), Vector2.one, new Vector2(16, top - 38), new Vector2(-16, top));
-            Txt(R("Name", row, Vector2.zero, new Vector2(0.55f, 1), Vector2.zero, Vector2.zero), 20, TextAlignmentOptions.MidlineLeft, a);
+            float top = -50 - i * 33;
+            var row = R("Row" + i, right, new Vector2(0, 1), Vector2.one, new Vector2(16, top - 29), new Vector2(-16, top));
+            Txt(R("Name", row, Vector2.zero, new Vector2(0.55f, 1), Vector2.zero, Vector2.zero), 17, TextAlignmentOptions.MidlineLeft, a);
             var b = Btn(R("Key", row, new Vector2(0.55f, 0), Vector2.one, Vector2.zero, Vector2.zero), SlotCol, "", () => StartRebind(a));
-            bindLabels[a] = b.GetComponentInChildren<TMP_Text>();
+            var lbl = b.GetComponentInChildren<TMP_Text>();
+            lbl.fontSize = 17;
+            bindLabels[a] = lbl;
         }
 
         Btn(R("Reset", right, Vector2.zero, new Vector2(1, 0), new Vector2(16, 12), new Vector2(-16, 52)),
@@ -552,16 +606,38 @@ public class InventoryManager : MonoBehaviour
         IsOpen = open;
         if (open)
         {
+            if (!timePaused)
+            {
+                prevTimeScale = Time.timeScale <= 0f ? 1f : Time.timeScale;
+                Time.timeScale = 0f;
+                timePaused = true;
+            }
             if (!cursorSaved) { prevLock = Cursor.lockState; prevVisible = Cursor.visible; cursorSaved = true; }
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+            statusMessage = "";
+            Refresh();
         }
         else
         {
             rebinding = null;
             RefreshBindLabels();
+            if (timePaused)
+            {
+                Time.timeScale = prevTimeScale;
+                timePaused = false;
+            }
             if (cursorSaved) { Cursor.lockState = prevLock; Cursor.visible = prevVisible; }
+            if (RepairPanel.ActivePanel != null) RepairPanel.ActivePanel.RefreshPrompt();
         }
+    }
+
+    static bool IsMedKit(ItemData d)
+    {
+        if (d == null) return false;
+        string t = (d.itemType ?? "").ToLowerInvariant();
+        string n = (d.itemName ?? "").ToLowerInvariant();
+        return t.Contains("health") || n.Contains("med");
     }
 
     // ================= INVENTORY =================
@@ -576,7 +652,7 @@ public class InventoryManager : MonoBehaviour
             var bg = Box(rt, d == selected ? SelCol : SlotCol);
             var b = rt.gameObject.AddComponent<Button>();
             b.targetGraphic = bg;
-            b.onClick.AddListener(() => { selected = d; Refresh(); });
+            b.onClick.AddListener(() => { selected = d; statusMessage = ""; Refresh(); });
 
             var ic = Box(R("Icon", rt, Vector2.zero, Vector2.one, new Vector2(6, 6), new Vector2(-6, -6)), Color.white);
             ic.sprite = d.icon; ic.enabled = d.icon != null;
@@ -592,18 +668,92 @@ public class InventoryManager : MonoBehaviour
         title.text = has ? (string.IsNullOrEmpty(selected.itemName) ? selected.name : selected.itemName) : "";
         type.text = has ? selected.itemType : "";
         desc.text = has ? selected.description : "Select an item";
-        drop.interactable = has;
+        useBtn.interactable = has;
+
+        if (!string.IsNullOrEmpty(statusMessage))
+        {
+            statusText.text = statusMessage;
+            statusText.color = statusColor;
+        }
+        else if (has)
+        {
+            if (RepairPanel.ActivePanel != null && RepairPanel.ActivePanel.NeedsItem(selected))
+            {
+                statusText.text = "Ready to use on " + RepairPanel.ActivePanel.panelName + " repair panel.";
+                statusText.color = new Color(0.4f, 1f, 0.6f);
+            }
+            else if (IsMedKit(selected))
+            {
+                statusText.text = "Restores health when used.";
+                statusText.color = new Color(0.5f, 0.85f, 1f);
+            }
+            else
+            {
+                var panel = RepairPanel.FindPanelNeedingItem(selected);
+                if (panel != null)
+                {
+                    statusText.text = "Move near the " + panel.panelName + " repair panel to use.";
+                    statusText.color = new Color(1f, 0.82f, 0.5f);
+                }
+                else
+                {
+                    statusText.text = "";
+                }
+            }
+        }
+        else
+        {
+            statusText.text = "";
+        }
     }
 
-    void DropSelected()
+    void UseSelected()
     {
         if (selected == null) return;
         var d = selected;
-        RemoveItem(d, 1);
-        if (d.worldPrefab != null && Camera.main != null)
+        string displayName = string.IsNullOrEmpty(d.itemName) ? d.name : d.itemName;
+
+        // 1. Repair panel currently near the player
+        if (RepairPanel.ActivePanel != null && RepairPanel.ActivePanel.NeedsItem(d))
         {
-            var cam = Camera.main.transform;
-            Instantiate(d.worldPrefab, cam.position + cam.forward * 2f, Quaternion.identity);
+            var panel = RepairPanel.ActivePanel;
+            if (panel.TryUseItem(d))
+            {
+                statusColor = new Color(0.4f, 1f, 0.6f);
+                statusMessage = panel.IsRepaired
+                    ? panel.panelName + " repaired!"
+                    : "Used " + displayName + " on " + panel.panelName + ".";
+                RemoveItem(d, 1);
+                return;
+            }
         }
+
+        // 2. Med kit
+        if (IsMedKit(d))
+        {
+            var ph = FindAnyObjectByType<PlayerHealth>();
+            if (ph != null)
+                ph.Heal(ph.MaxHealth);
+            CompleteSubtask("medkit");
+            statusColor = new Color(0.4f, 1f, 0.6f);
+            statusMessage = "Used " + displayName + ". Health restored!";
+            RemoveItem(d, 1);
+            return;
+        }
+
+        // 3. Repair item not at its matching panel
+        var neededBy = RepairPanel.FindPanelNeedingItem(d);
+        if (neededBy != null)
+        {
+            statusColor = new Color(1f, 0.82f, 0.5f);
+            statusMessage = "Move near the " + neededBy.panelName + " repair panel to use this item.";
+            Refresh();
+            return;
+        }
+
+        // 4. Generic consumable
+        statusColor = new Color(0.4f, 1f, 0.6f);
+        statusMessage = "Used " + displayName + ".";
+        RemoveItem(d, 1);
     }
 }

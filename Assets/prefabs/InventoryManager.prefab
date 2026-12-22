@@ -66,27 +66,27 @@ MonoBehaviour:
     overview: The ship generator is badly damaged. Venture outside and find the resource
       that will restore its functionality for takeoff.
     subtasks:
-    - id: collect
-      text: Collect the generator electricity sourc
+    - id: collect_gen
+      text: Collect the generator electricity source
       required: 1
       progress: 0
     - id: gen
-      text: Repair the navigation panel
+      text: Repair the generator
       required: 1
       progress: 0
   - title: Repair the ship navigation
     overview: The ship's navigation screen was split apart. Venture outside and find
       the resource that will restore its functionality for takeoff.
     subtasks:
-    - id: collect
+    - id: collect_nav_conductor
       text: Collect the navigation conductor panel
       required: 1
       progress: 0
-    - id: collect
+    - id: collect_nav_screen
       text: Collect the navigation screen panel
       required: 1
       progress: 0
-    - id: gen
+    - id: nav
       text: Repair the navigation panel
       required: 1
       progress: 0
@@ -94,15 +94,15 @@ MonoBehaviour:
     overview: The ship's engine components have been scattered. Venture outside and
       find the resource that will restore its functionality for takeoff.
     subtasks:
-    - id: collect
+    - id: collect_engine_cog
       text: Collect the engine cog
       required: 1
       progress: 0
-    - id: collect
+    - id: collect_engine_motor
       text: Collect the engine motor
       required: 1
       progress: 0
-    - id: gen
+    - id: engine
       text: Repair the engine
       required: 1
       progress: 0
@@ -113,7 +113,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7697891089902757792}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f47f31f0864b74e1285360c4e4b0ca70, type: 3}
   m_Name: 

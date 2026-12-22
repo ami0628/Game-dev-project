@@ -97,6 +97,16 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    public void Heal(float amount)
+    {
+        if (amount <= 0f) return;
+        health = Mathf.Min(maxHealth, health + amount);
+        if (healthBar != null)
+        {
+            healthBar.SetHealth(health, maxHealth);
+        }
+    }
+
     private void SetVignetteAlpha(float alpha)
     {
         Color c = damageVignette.color;

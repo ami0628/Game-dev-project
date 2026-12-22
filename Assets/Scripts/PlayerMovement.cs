@@ -55,14 +55,22 @@ public class PlayerMovement : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        //get player input
-        horizontalInput = Input.GetAxis("Horizontal");
-        forwardInput = Input.GetAxis("Vertical");
-        mouseXInput = Input.GetAxis("Mouse X");
-        mouseYInput = Input.GetAxis("Mouse Y");
+        if (InventoryManager.IsOpen) return;
+
+        //get player input from adjustable key bindings
+        horizontalInput = 0f;
+        forwardInput = 0f;
+        if (InventoryManager.Held("Move Right")) horizontalInput += 1f;
+        if (InventoryManager.Held("Move Left")) horizontalInput -= 1f;
+        if (InventoryManager.Held("Move Forward")) forwardInput += 1f;
+        if (InventoryManager.Held("Move Back")) forwardInput -= 1f;
+
+        mouseXInput = Input.GetAxis("Mouse X") * InventoryManager.Sensitivity;
+        mouseYInput = Input.GetAxis("Mouse Y") * InventoryManager.Sensitivity;
 
         // movement vector (transform.right + transform.forward get unit vector relative to where player is facing)
         Vector3 move = (transform.right * horizontalInput + transform.forward * forwardInput);
+        if (move.sqrMagnitude > 1f) move.Normalize();
         if (controller.isGrounded)
         {
             if (move.sqrMagnitude > 0.01f) { anim.SetInteger("AnimationPar", 1); }
@@ -84,7 +92,7 @@ public class PlayerMovement : MonoBehaviour
         //Jump
         if (controller.isGrounded && playerVelocity.y < 0) { playerVelocity.y = groundedGravity; }
 
-        if (Input.GetKeyDown(KeyCode.Space) && controller.isGrounded)
+        if (InventoryManager.Pressed("Jump") && controller.isGrounded)
         {
             playerVelocity.y = Mathf.Sqrt(jumpForce * -2f * gravity);
         }
@@ -96,19 +104,22 @@ public class PlayerMovement : MonoBehaviour
         if (strafeTimer > 0f) { strafeTimer -= Time.deltaTime; }
         else
         {
-            if (Input.GetKeyDown(KeyCode.LeftShift))
+            if (InventoryManager.Pressed("Strafe"))
             {
-                if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow))
+                bool moveLeft = InventoryManager.Held("Move Left");
+                bool moveRight = InventoryManager.Held("Move Right");
+
+                if (moveLeft)
                 {
                     playerVelocity += (transform.right * strafeForce * -1);
                 }
 
-                if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow))
+                if (moveRight)
                 {
                     playerVelocity += (transform.right * strafeForce * 1);
                 }
 
-                if (!(Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) && !(Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)))
+                if (!moveLeft && !moveRight)
                 {
                     playerVelocity += (transform.forward * strafeForce * 1);
                 }
@@ -122,7 +133,7 @@ public class PlayerMovement : MonoBehaviour
         playerVelocity.z = Mathf.Lerp(playerVelocity.z, 0, strafeDecay * Time.deltaTime);
 
         //Crouch
-        bool crouching = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.LeftCommand) || !canStand();
+        bool crouching = InventoryManager.Held("Crouch") || !canStand();
         float targetHeight = crouching ? crouchHeight : standingHeight;
         controller.height = Mathf.Lerp(controller.height, targetHeight, crouchSpeed * Time.deltaTime);
 
