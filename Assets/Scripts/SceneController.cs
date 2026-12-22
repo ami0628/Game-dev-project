@@ -37,7 +37,7 @@ public class SceneController : MonoBehaviour
     }
     public void onStartButton()
     {
-        SceneManager.LoadScene(2);
+        SceneManager.LoadScene(4);
     }
 
     // when player enters teleporter 
