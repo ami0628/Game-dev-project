@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 2206247766280950693}
   - component: {fileID: 5755578863147554914}
   - component: {fileID: 8644483629461089856}
+  - component: {fileID: -1254572479614153323}
   m_Layer: 0
   m_Name: NavigationRepair
   m_TagString: Untagged
@@ -110,3 +111,24 @@ MonoBehaviour:
   resourcesRequired: 2
   brokenColor: {r: 1, g: 0, b: 0, a: 1}
   repairedColor: {r: 0, g: 1, b: 0, a: 1}
+--- !u!65 &-1254572479614153323
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6301889124760051180}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2.5389614, y: 1.9404249, z: 0.66794866}
+  m_Center: {x: -0.00000011920929, y: 0, z: -0.000000029802322}
