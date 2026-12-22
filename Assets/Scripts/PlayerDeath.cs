@@ -86,7 +86,7 @@ public class PlayerDeath : MonoBehaviour
 
         // change scene + teleport player
         sceneScript.LoadShip();
-        transform.position = new Vector3(0, 5, -20);
+        transform.position = new Vector3(9, 0, 6);
         cc.enabled = true; // re-enable for correct movement
 
         // display death message

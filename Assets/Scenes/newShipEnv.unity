@@ -27991,7 +27991,7 @@ MonoBehaviour:
   deathMessage: {fileID: 1226662804}
   O2hint: {fileID: 762201456}
   losePanel: {fileID: 48178780}
-  teleporter: {fileID: 0}
+  teleporter: {fileID: 29488680}
   O2Tanks: {fileID: 641315061}
 --- !u!114 &1497180369
 MonoBehaviour:
