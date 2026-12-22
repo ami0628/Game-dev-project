@@ -12,15 +12,53 @@ public class RandomMovement : MonoBehaviour
     public float minDistance = 3f;
     public float viewAngle = 120f;  // total viewing angle in front of alien
 
+    //[Header("Player Detector")]
+    //public float visionRange = 20f; // radius for red alien, if player enters this area red alien follows player
+
+    public PlayerDetector detector;
+
     public float minWait = 2f;
     public float maxWait = 5f;
 
     private NavMeshAgent agent;
+    private Coroutine wanderCoroutine;
+    private bool isChasing;
+
+    //public GameObject player;
 
     void Start()
     {
         agent = GetComponent<NavMeshAgent>();
-        StartCoroutine(Wander());
+        StartWandering();
+    }
+
+    private void Update() // check if the alien should chase the player (only applies to red aliens)
+    {
+        bool canChase = CompareTag("Red Alien") && detector != null && detector.player != null;
+
+        if (canChase)
+        {
+            if (!isChasing)
+            {
+                isChasing = true;
+                StopWandering();
+            }
+
+            if (agent.isOnNavMesh)
+            {
+                agent.SetDestination(detector.player.position);
+            }
+        }
+
+        else if (isChasing)
+        {
+            isChasing = false;
+            if (agent.isOnNavMesh)
+            {
+                agent.ResetPath();
+            }
+            StartWandering();
+        }
     }
 
     IEnumerator Wander()
@@ -53,6 +91,23 @@ public class RandomMovement : MonoBehaviour
             {
                 yield return new WaitForSeconds(Random.Range(minWait, maxWait));
             }
+        }
+    }
+
+    void StartWandering() // call coroutine
+    {
+        if (wanderCoroutine == null)
+        {
+            wanderCoroutine = StartCoroutine(Wander());
+        }
+    }
+
+    void StopWandering() // stop coroutine
+    {
+        if (wanderCoroutine != null)
+        {
+            StopCoroutine(wanderCoroutine);
+            wanderCoroutine = null;
         }
     }
 

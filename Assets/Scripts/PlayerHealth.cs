@@ -87,7 +87,8 @@ public class PlayerHealth : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         // deal damage to player when hit by enemy
-        if (GameObject.FindGameObjectsWithTag("Enemy").Contains(other.gameObject)) 
+        // added green alien and red alien tags
+        if (GameObject.FindGameObjectsWithTag("Green Alien").Contains(other.gameObject) || GameObject.FindGameObjectsWithTag("Red Alien").Contains(other.gameObject)) 
         {
             health -= 20f;
             healthBar.SetHealth(health, maxHealth);
