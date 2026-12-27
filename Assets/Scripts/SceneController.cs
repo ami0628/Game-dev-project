@@ -20,7 +20,7 @@ public class SceneController : MonoBehaviour
         currentScene = SceneManager.GetActiveScene().name;
 
         // ensure correct objects are displayed for the current scene
-        if (currentScene == "ShipEnv")
+        if (currentScene == "newShipEnv")
         {
 
             ShowObjects(true, shipObjs);
@@ -37,7 +37,7 @@ public class SceneController : MonoBehaviour
     }
     public void onStartButton()
     {
-        SceneManager.LoadScene(2);
+        SceneManager.LoadScene(4);
     }
 
     // when player enters teleporter 
@@ -55,13 +55,13 @@ public class SceneController : MonoBehaviour
 
             cc.enabled = true; // re-enable for correct movement 
 
-            if (currentScene == "ShipEnv")
+            if (currentScene == "newShipEnv")
             {
                 SceneManager.LoadScene(3);
             }
             else if(currentScene == "OutsideEnv")
             {
-                SceneManager.LoadScene(2);
+                SceneManager.LoadScene(4);
             }
 
         }
@@ -70,7 +70,7 @@ public class SceneController : MonoBehaviour
     // change scene to ship environemnt - used for respawn in PlayerDeath script
     public void LoadShip()
     {
-        SceneManager.LoadScene(2);
+        SceneManager.LoadScene(4);
         ShowObjects(true, shipObjs);
         ShowObjects(false, outsideObjs);
     }

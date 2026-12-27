@@ -1,14 +1,25 @@
 
+using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 
 public class RepairPanel : MonoBehaviour
 {
+    public static RepairPanel ActivePanel { get; private set; }
+    private static readonly List<RepairPanel> AllPanels = new List<RepairPanel>();
+
+    [Header("System Repair")]
+    public string panelName = "Ship System";
+    public ItemData[] requiredItems;
+    public string objectiveId;
+
+    [Header("References")]
     public ResourceCollector playerResources;
     public Renderer panelRenderer;
     public TextMeshProUGUI interactionText;
     public GameObject winPanel;
 
+    [Header("Legacy Fallback")]
     public int resourcesRequired = 3;
 
     public Color brokenColor = Color.red;
@@ -17,92 +28,269 @@ public class RepairPanel : MonoBehaviour
     private bool playerNearby = false;
     private bool isRepaired = false;
     private bool attemptedRepair = false;
+    private readonly HashSet<ItemData> installedItems = new HashSet<ItemData>();
+
+    public bool IsRepaired => isRepaired;
+    public bool UsesSpecificItems => requiredItems != null && requiredItems.Length > 0;
+
+    void Awake()
+    {
+        if (!AllPanels.Contains(this))
+            AllPanels.Add(this);
+    }
+
+    void OnDestroy()
+    {
+        AllPanels.Remove(this);
+        if (ActivePanel == this)
+            ActivePanel = null;
+    }
+
+    void OnDisable()
+    {
+        if (ActivePanel == this)
+        {
+            ActivePanel = null;
+            playerNearby = false;
+            SetMessage("");
+        }
+    }
 
     void Start()
     {
-        // Set the panel's initial appearance
+        // Set the panel's initial appearance if a renderer is assigned
         if (panelRenderer != null)
         {
             panelRenderer.material.color = brokenColor;
         }
-        else
-        {
-            Debug.LogError("RepairPanel: Panel Renderer is not assigned!");
-        }
 
-        // Check resource reference
-        if (playerResources == null)
-        {
-            playerResources = FindAnyObjectByType<ResourceCollector>();
-        }
-
+        FindSceneReferences();
         FindPlayerResources();
 
-        if (playerResources == null)
+        // Hide win screen at the beginning
+        if (winPanel != null)
         {
-            Debug.LogError("RepairPanel: No ResourceCollector found in the scene!");
-        }
-        else
-        {
-            Debug.Log("RepairPanel connected to: "
-                + playerResources.gameObject.name);
-
-            Debug.Log("Initial resources: "
-                + playerResources.resourceCount);
+            winPanel.SetActive(false);
         }
 
-                // Hide win screen at the beginning
-                if (winPanel != null)
+        SetMessage("");
+    }
+
+    void FindSceneReferences()
+    {
+        if (interactionText == null)
+        {
+            foreach (var t in Resources.FindObjectsOfTypeAll<TextMeshProUGUI>())
+            {
+                if (t.gameObject.scene.IsValid() && t.gameObject.name == "interaction text")
                 {
-                    winPanel.SetActive(false);
+                    interactionText = t;
+                    break;
                 }
+            }
+        }
 
-                SetMessage("");
+        if (winPanel == null)
+        {
+            foreach (var go in Resources.FindObjectsOfTypeAll<GameObject>())
+            {
+                if (go.scene.IsValid() && go.name == "WinScreen")
+                {
+                    winPanel = go;
+                    break;
+                }
+            }
+        }
     }
 
     void Update()
-{
-    if (playerResources == null)
     {
-        FindPlayerResources();
+        if (playerResources == null)
+        {
+            FindPlayerResources();
+        }
+
+        if (!playerNearby || isRepaired)
+            return;
+
+        if (InventoryManager.IsOpen)
+            return;
+
+        if (UsesSpecificItems)
+        {
+            RefreshPrompt();
+            return;
+        }
+
+        if (playerResources == null)
+            return;
+
+        RefreshPrompt();
+
+        if (InventoryManager.Pressed("Interact"))
+        {
+            Repair();
+        }
     }
 
-    if (!playerNearby || isRepaired || playerResources == null)
-        return;
-
-    RefreshPrompt();
-
-    if (Input.GetKeyDown(KeyCode.E))
+    public bool NeedsItem(ItemData item)
     {
-        Repair();
+        if (isRepaired || !UsesSpecificItems || item == null)
+            return false;
+
+        if (installedItems.Contains(item))
+            return false;
+
+        for (int i = 0; i < requiredItems.Length; i++)
+        {
+            if (requiredItems[i] == item)
+                return true;
+        }
+        return false;
     }
-}
+
+    public List<ItemData> GetMissingItems()
+    {
+        var missing = new List<ItemData>();
+        if (requiredItems == null) return missing;
+
+        for (int i = 0; i < requiredItems.Length; i++)
+        {
+            var item = requiredItems[i];
+            if (item != null && !installedItems.Contains(item))
+                missing.Add(item);
+        }
+        return missing;
+    }
+
+    public bool TryUseItem(ItemData item)
+    {
+        if (!NeedsItem(item))
+            return false;
+
+        installedItems.Add(item);
+
+        if (playerResources != null && playerResources.resourceCount > 0)
+            playerResources.UseResource();
+
+        var missing = GetMissingItems();
+        if (missing.Count == 0)
+        {
+            CompleteRepair();
+        }
+        else
+        {
+            if (panelRenderer != null)
+            {
+                float progress = (float)installedItems.Count / requiredItems.Length;
+                panelRenderer.material.color = Color.Lerp(brokenColor, repairedColor, progress);
+            }
+            RefreshPrompt();
+        }
+
+        return true;
+    }
+
+    public static RepairPanel FindPanelNeedingItem(ItemData item)
+    {
+        if (item == null) return null;
+        for (int i = 0; i < AllPanels.Count; i++)
+        {
+            var p = AllPanels[i];
+            if (p != null && p.NeedsItem(item))
+                return p;
+        }
+        return null;
+    }
+
+    static bool AllShipPanelsRepaired()
+    {
+        bool foundAny = false;
+        for (int i = 0; i < AllPanels.Count; i++)
+        {
+            var p = AllPanels[i];
+            if (p == null || !p.UsesSpecificItems) continue;
+            foundAny = true;
+            if (!p.isRepaired) return false;
+        }
+        return foundAny;
+    }
+
+    void CompleteRepair()
+    {
+        isRepaired = true;
+
+        if (panelRenderer != null)
+        {
+            panelRenderer.material.color = repairedColor;
+        }
+
+        if (!string.IsNullOrEmpty(objectiveId) && InventoryManager.Instance != null)
+        {
+            InventoryManager.Instance.CompleteSubtask(objectiveId);
+        }
+
+        FindSceneReferences();
+
+        if (AllShipPanelsRepaired())
+        {
+            SetMessage("SHIP REPAIRED! YOU WIN!");
+            if (winPanel != null)
+            {
+                winPanel.SetActive(true);
+            }
+            Debug.Log("SUCCESS: All ship panels repaired! Player wins!");
+        }
+        else
+        {
+            SetMessage(panelName + " repaired!");
+            Debug.Log("SUCCESS: " + panelName + " repaired!");
+        }
+    }
 
     // Updates the interaction message
-    void RefreshPrompt()
-{
-    if (playerResources == null)
+    public void RefreshPrompt()
     {
-        Debug.LogError("No ResourceCollector assigned!");
-        return;
+        if (UsesSpecificItems)
+        {
+            if (isRepaired)
+            {
+                SetMessage(panelName + " repaired!");
+                return;
+            }
+
+            var missing = GetMissingItems();
+            var names = new List<string>();
+            for (int i = 0; i < missing.Count; i++)
+            {
+                var item = missing[i];
+                names.Add(string.IsNullOrEmpty(item.itemName) ? item.name : item.itemName);
+            }
+
+            string invKey = InventoryManager.Bound("Inventory");
+            SetMessage("Press " + invKey + " to open inventory and select " +
+                string.Join(", ", names) + " to repair " + panelName);
+            return;
+        }
+
+        if (playerResources == null)
+        {
+            Debug.LogError("No ResourceCollector assigned!");
+            return;
+        }
+
+        if (playerResources.resourceCount >= resourcesRequired)
+        {
+            SetMessage("Press " + InventoryManager.Bound("Interact") + " to repair the ship!");
+        }
+        else
+        {
+            SetMessage("You need " + resourcesRequired + " resources to repair the ship ("
+                + playerResources.resourceCount + "/" + resourcesRequired + ")");
+        }
     }
 
-    Debug.Log("REPAIR PANEL CHECK");
-    Debug.Log("Resources detected: " + playerResources.resourceCount);
-    Debug.Log("Collector ID: " + playerResources.GetInstanceID());
-
-    if (playerResources.resourceCount >= resourcesRequired)
-    {
-        SetMessage("Press E to repair the ship!");
-    }
-    else
-    {
-        SetMessage("You need 3 resources to repair the ship ("
-            + playerResources.resourceCount + "/3)");
-    }
-}
-
-    // Repairs the ship when E is pressed
+    // Repairs the ship when Interact is pressed (legacy mode)
     void Repair()
     {
         // Check if the player has enough resources
@@ -150,67 +338,81 @@ public class RepairPanel : MonoBehaviour
     // Displays interaction messages
     void SetMessage(string message)
     {
+        if (interactionText == null)
+        {
+            FindSceneReferences();
+        }
         if (interactionText != null)
         {
+            interactionText.enableWordWrapping = true;
+            interactionText.overflowMode = TextOverflowModes.Overflow;
             interactionText.text = message;
         }
     }
 
-
-
-private void OnTriggerEnter(Collider other)
-{
-    FindPlayerResources();
-    
-    Debug.Log("RepairPanel: Something entered trigger: "
-        + other.name);
-
-    // Check the player and its parent object
-    if (other.CompareTag("Player") ||
-        other.transform.root.CompareTag("Player"))
+    private void OnTriggerEnter(Collider other)
     {
-        Debug.Log("RepairPanel: PLAYER DETECTED!");
+        FindPlayerResources();
 
-        playerNearby = true;
-        attemptedRepair = false;
+        Debug.Log("RepairPanel: Something entered trigger: "
+            + other.name);
 
-        if (!isRepaired)
+        // Check the player and its parent object
+        if (other.CompareTag("Player") ||
+            other.transform.root.CompareTag("Player"))
         {
+            Debug.Log("RepairPanel: PLAYER DETECTED!");
+
+            playerNearby = true;
+            attemptedRepair = false;
+            ActivePanel = this;
+
             RefreshPrompt();
         }
     }
-}
 
-private void OnTriggerExit(Collider other)
-{
-    if (other.CompareTag("Player") ||
-        other.transform.root.CompareTag("Player"))
+    private void OnTriggerStay(Collider other)
     {
-        Debug.Log("RepairPanel: PLAYER LEFT!");
+        if (playerNearby) return;
 
-        playerNearby = false;
-
-        if (!isRepaired)
+        if (other.CompareTag("Player") ||
+            other.transform.root.CompareTag("Player"))
         {
+            playerNearby = true;
+            ActivePanel = this;
+            RefreshPrompt();
+        }
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.CompareTag("Player") ||
+            other.transform.root.CompareTag("Player"))
+        {
+            Debug.Log("RepairPanel: PLAYER LEFT!");
+
+            playerNearby = false;
+            if (ActivePanel == this)
+                ActivePanel = null;
+
             SetMessage("");
             attemptedRepair = false;
         }
     }
-}
 
-void FindPlayerResources()
-{
-    if (playerResources == null)
+    void FindPlayerResources()
     {
-        playerResources = FindAnyObjectByType<ResourceCollector>();
-
-        if (playerResources != null)
+        if (playerResources == null)
         {
-            Debug.Log("RepairPanel connected to Player!");
+            playerResources = FindAnyObjectByType<ResourceCollector>();
 
-            Debug.Log("Current resources: "
-                + playerResources.resourceCount);
+            if (playerResources != null)
+            {
+                Debug.Log("RepairPanel connected to Player!");
+
+                Debug.Log("Current resources: "
+                    + playerResources.resourceCount);
+            }
         }
     }
-}
 }

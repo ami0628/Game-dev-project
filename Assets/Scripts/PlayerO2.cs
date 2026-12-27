@@ -71,7 +71,9 @@ public class PlayerO2 : MonoBehaviour
 
         }
 
-        if (playerNearby && Input.GetKeyDown(KeyCode.E)) 
+        if (InventoryManager.IsOpen) return;
+
+        if (playerNearby && InventoryManager.Pressed("Interact")) 
         {
             Pickup();
         }
@@ -84,7 +86,8 @@ public class PlayerO2 : MonoBehaviour
         {
             tank = other.gameObject;
             playerNearby = true;
-            pickupText.text = "Press E to pick up";
+            if (pickupText != null)
+                pickupText.text = "Press " + InventoryManager.Bound("Interact") + " to pick up";
 
         }
        

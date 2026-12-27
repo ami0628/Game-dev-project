@@ -87,13 +87,24 @@ public class PlayerHealth : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         // deal damage to player when hit by enemy
-        if (GameObject.FindGameObjectsWithTag("Enemy").Contains(other.gameObject)) 
+        // added green alien and red alien tags
+        if (GameObject.FindGameObjectsWithTag("Green Alien").Contains(other.gameObject) || GameObject.FindGameObjectsWithTag("Red Alien").Contains(other.gameObject)) 
         {
             health -= 20f;
             healthBar.SetHealth(health, maxHealth);
 
             // apply red vignette when hit
             isFadingIn = true;
+        }
+    }
+
+    public void Heal(float amount)
+    {
+        if (amount <= 0f) return;
+        health = Mathf.Min(maxHealth, health + amount);
+        if (healthBar != null)
+        {
+            healthBar.SetHealth(health, maxHealth);
         }
     }
 
