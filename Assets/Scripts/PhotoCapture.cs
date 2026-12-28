@@ -37,12 +37,9 @@ public class PhotoCapture : MonoBehaviour
 
             if (!viewingPhoto)
             {
+                StartCoroutine(CameraFlashEffect());
                 StartCoroutine(CapturePhoto());
             }
-            //else
-            //{
-            //    RemovePhoto();
-            //}
         }
     }
 

@@ -6,14 +6,12 @@ public class PlayerDetector : MonoBehaviour         // attached to child of red 
 
     void OnTriggerEnter(Collider other) // check if player collided with sphere collider
     {
-        //Debug.Log("Alien is chasing you");
         if (other.CompareTag("Player"))
             player = other.transform;
     }
 
     void OnTriggerExit(Collider other)
     {
-        Debug.Log("Alien doesn't care anymore");
         if (other.CompareTag("Player"))
             player = null;
     }
