@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64a63c819424d4d379dbd5dbf04e4e46, type: 3}
+  m_Name: Engine-motor-item
+  m_EditorClassIdentifier: 
+  itemName: Engine Motor
+  icon: {fileID: 21300000, guid: d6c74c278a6814474a99f7e6cab231a2, type: 3}
+  itemType: engine motor
+  description: Repair the engine by collecting the motor
+  worldPrefab: {fileID: 1918829184624299376, guid: 718f6e5ce9e4246ce9db789c6dd7ff27, type: 3}

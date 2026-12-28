@@ -13,13 +13,16 @@ public class ResourceCollector : MonoBehaviour
     }
 
     public void CollectResource()
-    {
-        // increase resource count + update text
-        resourceCount++;
-        UpdateResourceUI();
-        Debug.Log("Resource collected! Total: " + resourceCount);
-    }
- 
+{
+    resourceCount++;
+
+    UpdateResourceUI();
+
+    Debug.Log("RESOURCE COLLECTED!");
+    Debug.Log("Resource count: " + resourceCount);
+    Debug.Log("Collector ID: " + GetInstanceID());
+}
+    
     public bool UseResource()
     {
         if (resourceCount > 0)
