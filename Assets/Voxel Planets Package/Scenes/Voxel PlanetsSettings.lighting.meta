@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: f752382d334b63f49a2cec460df6eef2
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4890085278179872738
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 377584
+  packageName: Voxel Planets Pack
+  packageVersion: 6000.3.14f1
+  assetPath: Assets/Voxel Planets Package/Scenes/Voxel PlanetsSettings.lighting
+  uploadId: 960674
