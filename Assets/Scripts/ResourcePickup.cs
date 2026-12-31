@@ -1,6 +1,9 @@
 
 using UnityEngine;
 
+
+// Attached to collectible resources. Adds the item to InventoryManager on trigger,
+// advances the matching collection objective, and displays a memory/story log in the dialogue box.
 public class ResourcePickup : MonoBehaviour
 {
     public ItemData itemData;
@@ -51,6 +54,7 @@ public class ResourcePickup : MonoBehaviour
         }
     }
 
+    // Maps the picked-up ItemData asset to its objective subtask ID and a story/memory dialogue line
     static void UpdateObjectiveAndStory(ItemData item, int qty)
     {
         string key = item.name.ToLowerInvariant();
@@ -60,7 +64,7 @@ public class ResourcePickup : MonoBehaviour
         if (key.Contains("generator"))
         {
             InventoryManager.Instance.AddProgress("collect_gen", qty);
-            msg = "Recovered " + displayName + ". A memory of the crash flickers back—head to the Generator inside the ship to restore power.";
+            msg = "Recovered " + displayName + ". Restore the ship's power by heading back to the fix the generator.";
         }
         else if (key.Contains("conductor"))
         {

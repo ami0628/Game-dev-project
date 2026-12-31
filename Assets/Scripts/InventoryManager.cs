@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
 #if ENABLE_INPUT_SYSTEM
@@ -44,10 +45,14 @@ public class InventoryManager : MonoBehaviour
     GameObject window;
     GameObject hudChecklistPanel;
     Transform hudChecklistList;
+    TMP_Text hudToggleLabel;
+    bool hudObjectivesExpanded = true;
     GameObject dialoguePanel;
     TMP_Text dialogueSpeaker, dialogueBody;
     string dialogueSource;
     float dialogueClearTime;
+    bool shownShipIntro;
+    bool shownOutsideIntro;
     readonly GameObject[] pages = new GameObject[TabCount];
     readonly Image[] tabImgs = new Image[TabCount];
     RectTransform grid;
@@ -236,6 +241,9 @@ public class InventoryManager : MonoBehaviour
         if (transform.parent != null) transform.SetParent(null);
         DontDestroyOnLoad(gameObject);
 
+        // Subscribe to scene loads so each environment can display its intro dialogue
+        SceneManager.sceneLoaded += OnSceneLoaded;
+
         Sensitivity = PlayerPrefs.GetFloat("sens", 1f);
         AudioListener.volume = PlayerPrefs.GetFloat("vol", 1f);
         Build();
@@ -244,7 +252,9 @@ public class InventoryManager : MonoBehaviour
         RefreshBindLabels();
         ShowTab(0);
         SetOpen(startOpen);
-        ShowDialogue("SUIT AI", "You awaken aboard your damaged ship. Search the ship and the alien terrain outside to recover parts and restore all systems. Collect oxygen tanks to survive the outside and avoid aggravating the aliens.", 7f, "intro");
+
+        // Trigger intro dialogue for whichever gameplay scene we start in
+        ShowSceneIntro(SceneManager.GetActiveScene().name);
     }
 
     void Update()
@@ -253,7 +263,9 @@ public class InventoryManager : MonoBehaviour
 
         if (Pressed("Inventory")) SetOpen(!window.activeSelf);
         else if (window.activeSelf && Down("Escape")) SetOpen(false);
+        else if (!window.activeSelf && Down("O")) ToggleHudChecklist();
 
+        // Automatically hide timed dialogue messages once their duration expires
         if (!IsOpen && dialoguePanel != null && dialoguePanel.activeSelf && dialogueClearTime > 0f && Time.time >= dialogueClearTime)
         {
             dialoguePanel.SetActive(false);
@@ -263,8 +275,36 @@ public class InventoryManager : MonoBehaviour
         }
     }
 
+    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        ShowSceneIntro(scene.name);
+    }
+
+    void ShowSceneIntro(string sceneName)
+    {
+        if ((sceneName == "newShipEnv" || sceneName == "ShipEnv") && !shownShipIntro)
+        {
+            shownShipIntro = true;
+            ShowDialogue(
+                "SUIT AI",
+                "You awaken aboard your damaged ship with fragmented memories. Search the ship and the alien terrain outside to recover parts and restore all systems.",
+                7f,
+                "intro_ship");
+        }
+        else if (sceneName == "OutsideEnv" && !shownOutsideIntro)
+        {
+            shownOutsideIntro = true;
+            ShowDialogue(
+                "SUIT AI",
+                "You've stepped outside onto the alien surface. Oxygen is limited—watch your suit supply, avoid aggravating the creatures, and recover the scattered ship parts.",
+                8f,
+                "intro_outside");
+        }
+    }
+
     void OnDestroy()
     {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
         if (timePaused)
         {
             Time.timeScale = prevTimeScale;
@@ -494,15 +534,24 @@ public class InventoryManager : MonoBehaviour
         fit.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
         fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
+        // Clickable header bar that folds/unfolds the objectives checklist
         var headerRt = R("Header", panel, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
         var headerBg = Box(headerRt, SlotCol);
-        headerBg.raycastTarget = false;
+        var headerBtn = headerRt.gameObject.AddComponent<Button>();
+        headerBtn.targetGraphic = headerBg;
+        headerBtn.onClick.AddListener(ToggleHudChecklist);
         var headerLayout = headerRt.gameObject.AddComponent<LayoutElement>();
         headerLayout.preferredHeight = 26;
-        var headerTxt = Txt(R("Title", headerRt, Vector2.zero, Vector2.one, new Vector2(8, 0), new Vector2(-8, 0)),
-                            14, TextAlignmentOptions.MidlineLeft, "OBJECTIVES");
+
+        var headerTxt = Txt(R("Title", headerRt, Vector2.zero, Vector2.one, new Vector2(8, 0), new Vector2(-36, 0)),
+                            14, TextAlignmentOptions.MidlineLeft, "OBJECTIVES  (O)");
         headerTxt.fontStyle = FontStyles.Bold;
         headerTxt.color = new Color(0.5f, 0.85f, 1f);
+
+        hudToggleLabel = Txt(R("Toggle", headerRt, new Vector2(1, 0), Vector2.one, new Vector2(-34, 0), new Vector2(-8, 0)),
+                             14, TextAlignmentOptions.MidlineRight, "[-]");
+        hudToggleLabel.fontStyle = FontStyles.Bold;
+        hudToggleLabel.color = new Color(0.5f, 0.85f, 1f);
 
         var listRt = R("List", panel, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
         var listVlg = listRt.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -516,6 +565,16 @@ public class InventoryManager : MonoBehaviour
 
         hudChecklistPanel = panel.gameObject;
         hudChecklistList = listRt;
+    }
+
+    // Folds the HUD objectives list up or unfolds it down
+    public void ToggleHudChecklist()
+    {
+        hudObjectivesExpanded = !hudObjectivesExpanded;
+        if (hudChecklistList != null)
+            hudChecklistList.gameObject.SetActive(hudObjectivesExpanded);
+        if (hudToggleLabel != null)
+            hudToggleLabel.text = hudObjectivesExpanded ? "[-]" : "[+]";
     }
 
     void BuildDialogueBox(Transform canvasRoot)
@@ -697,6 +756,7 @@ public class InventoryManager : MonoBehaviour
         RefreshHudChecklist();
     }
 
+    // Rebuilds the top-left HUD checklist so objectives and their subtasks appear sequentially
     void RefreshHudChecklist()
     {
         if (hudChecklistList == null) return;
@@ -709,13 +769,40 @@ public class InventoryManager : MonoBehaviour
 
         if (objectives == null) return;
 
-        foreach (var o in objectives)
+        bool shownNextMainObjective = false;
+
+        for (int i = 0; i < objectives.Length; i++)
         {
+            var o = objectives[i];
             if (o == null) continue;
 
             int d = 0, n = o.subtasks == null ? 0 : o.subtasks.Length;
-            if (n > 0) foreach (var s in o.subtasks) if (s.Done) d++;
+            bool hasProgress = false;
+            if (n > 0)
+            {
+                foreach (var s in o.subtasks)
+                {
+                    if (s.Done) d++;
+                    if (s.progress > 0) hasProgress = true;
+                }
+            }
             bool objDone = n > 0 && d == n;
+
+            // Index 0 ("Stay alive") is passive survival guidance; subsequent objectives unlock sequentially
+            bool isSurvival = i == 0;
+            bool shouldShow = isSurvival || objDone || hasProgress;
+            if (!shouldShow && !shownNextMainObjective)
+            {
+                shouldShow = true;
+                shownNextMainObjective = true;
+            }
+            else if (!isSurvival && !objDone && hasProgress)
+            {
+                // An in-progress incomplete objective counts as the current active sequential objective
+                shownNextMainObjective = true;
+            }
+
+            if (!shouldShow) continue;
 
             var card = R("ObjectiveCard", hudChecklistList, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             var cardImg = Box(card, DarkCol);
@@ -743,8 +830,16 @@ public class InventoryManager : MonoBehaviour
 
             if (o.subtasks != null)
             {
+                // Within each objective, show completed subtasks and only the next incomplete subtask
+                bool shownNextSubtask = false;
                 foreach (var s in o.subtasks)
                 {
+                    if (!s.Done)
+                    {
+                        if (shownNextSubtask) continue;
+                        shownNextSubtask = true;
+                    }
+
                     string prog = s.required > 1 ? " (" + Mathf.Min(s.progress, s.required) + "/" + s.required + ")" : "";
                     string line = s.Done
                         ? "<color=#66FF99>  [x] " + s.text + prog + "</color>"
@@ -842,12 +937,13 @@ public class InventoryManager : MonoBehaviour
         }
 
         bool has = selected != null;
+        bool canUseSelected = has && (IsMedKit(selected) || (RepairPanel.ActivePanel != null && RepairPanel.ActivePanel.NeedsItem(selected)));
         detailIcon.enabled = has && selected.icon != null;
         if (has) detailIcon.sprite = selected.icon;
         title.text = has ? (string.IsNullOrEmpty(selected.itemName) ? selected.name : selected.itemName) : "";
         type.text = has ? selected.itemType : "";
         desc.text = has ? selected.description : "Select an item";
-        useBtn.interactable = has;
+        useBtn.interactable = canUseSelected;
 
         if (!string.IsNullOrEmpty(statusMessage))
         {
@@ -863,21 +959,16 @@ public class InventoryManager : MonoBehaviour
             }
             else if (IsMedKit(selected))
             {
-                statusText.text = "Restores health when used.";
+                statusText.text = "Restores health when equipped/used.";
                 statusText.color = new Color(0.5f, 0.85f, 1f);
             }
             else
             {
                 var panel = RepairPanel.FindPanelNeedingItem(selected);
-                if (panel != null)
-                {
-                    statusText.text = "Move near the " + panel.panelName + " repair panel to use.";
-                    statusText.color = new Color(1f, 0.82f, 0.5f);
-                }
-                else
-                {
-                    statusText.text = "";
-                }
+                statusText.text = panel != null
+                    ? "Move near the " + panel.panelName + " repair panel inside the ship to use."
+                    : "Can only be applied to a matching repair panel inside the ship.";
+                statusText.color = new Color(1f, 0.82f, 0.5f);
             }
         }
         else
@@ -892,7 +983,7 @@ public class InventoryManager : MonoBehaviour
         var d = selected;
         string displayName = string.IsNullOrEmpty(d.itemName) ? d.name : d.itemName;
 
-        // 1. Repair panel currently near the player
+        // 1. Repair panel currently near the player (only place ship resources can be applied)
         if (RepairPanel.ActivePanel != null && RepairPanel.ActivePanel.NeedsItem(d))
         {
             var panel = RepairPanel.ActivePanel;
@@ -907,7 +998,7 @@ public class InventoryManager : MonoBehaviour
             }
         }
 
-        // 2. Med kit
+        // 2. Med kit: increases player health when equipped/used
         if (IsMedKit(d))
         {
             var ph = FindAnyObjectByType<PlayerHealth>();
@@ -920,19 +1011,12 @@ public class InventoryManager : MonoBehaviour
             return;
         }
 
-        // 3. Repair item not at its matching panel
+        // 3. Resources cannot be used outside the ship or away from their matching repair panel
         var neededBy = RepairPanel.FindPanelNeedingItem(d);
-        if (neededBy != null)
-        {
-            statusColor = new Color(1f, 0.82f, 0.5f);
-            statusMessage = "Move near the " + neededBy.panelName + " repair panel to use this item.";
-            Refresh();
-            return;
-        }
-
-        // 4. Generic consumable
-        statusColor = new Color(0.4f, 1f, 0.6f);
-        statusMessage = "Used " + displayName + ".";
-        RemoveItem(d, 1);
+        statusColor = new Color(1f, 0.82f, 0.5f);
+        statusMessage = neededBy != null
+            ? "Move near the " + neededBy.panelName + " repair panel inside the ship to use this item."
+            : "Resources cannot be used outside the ship. Apply them at a repair panel.";
+        Refresh();
     }
 }

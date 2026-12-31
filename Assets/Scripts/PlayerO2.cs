@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 
+
 // added to player GameObject
 public class PlayerO2 : MonoBehaviour
 {
@@ -109,6 +110,7 @@ public class PlayerO2 : MonoBehaviour
         }
     }
 
+    // Refills the player's oxygen, completes the "o2" objective, and shows confirmation dialogue
     private void Pickup() 
     {
         if (tank != null) 

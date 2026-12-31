@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 
+// detects when player is near repair panels, checks items and updates dialogue box
 public class RepairPanel : MonoBehaviour
 {
     public static RepairPanel ActivePanel { get; private set; }
@@ -69,11 +70,6 @@ public class RepairPanel : MonoBehaviour
 
     void Start()
     {
-        // Set the panel's initial appearance if a renderer is assigned
-        if (panelRenderer != null)
-        {
-            panelRenderer.material.color = brokenColor;
-        }
 
         FindSceneReferences();
         FindPlayerResources();
@@ -144,6 +140,7 @@ public class RepairPanel : MonoBehaviour
         }
     }
 
+    // Returns true if this panel still needs the given item to complete its repair.
     public bool NeedsItem(ItemData item)
     {
         if (isRepaired || !UsesSpecificItems || item == null)
@@ -160,6 +157,7 @@ public class RepairPanel : MonoBehaviour
         return false;
     }
 
+    // Returns the list of required ItemData assets not yet installed in this panel.
     public List<ItemData> GetMissingItems()
     {
         var missing = new List<ItemData>();
@@ -174,6 +172,7 @@ public class RepairPanel : MonoBehaviour
         return missing;
     }
 
+    // Installs a required item into this panel and completes the repair when all items are installed.
     public bool TryUseItem(ItemData item)
     {
         if (!NeedsItem(item))
