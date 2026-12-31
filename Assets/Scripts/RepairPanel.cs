@@ -31,7 +31,18 @@ public class RepairPanel : MonoBehaviour
     private readonly HashSet<ItemData> installedItems = new HashSet<ItemData>();
 
     public bool IsRepaired => isRepaired;
-    public bool UsesSpecificItems => requiredItems != null && requiredItems.Length > 0;
+    public bool UsesSpecificItems
+    {
+        get
+        {
+            if (requiredItems == null) return false;
+            for (int i = 0; i < requiredItems.Length; i++)
+                if (requiredItems[i] != null) return true;
+            return false;
+        }
+    }
+
+    string DialogueSourceId => "panel_" + GetInstanceID();
 
     void Awake()
     {
@@ -182,7 +193,10 @@ public class RepairPanel : MonoBehaviour
         {
             if (panelRenderer != null)
             {
-                float progress = (float)installedItems.Count / requiredItems.Length;
+                int totalValid = 0;
+                for (int i = 0; i < requiredItems.Length; i++)
+                    if (requiredItems[i] != null) totalValid++;
+                float progress = totalValid > 0 ? (float)installedItems.Count / totalValid : 0f;
                 panelRenderer.material.color = Color.Lerp(brokenColor, repairedColor, progress);
             }
             RefreshPrompt();
@@ -234,7 +248,7 @@ public class RepairPanel : MonoBehaviour
 
         if (AllShipPanelsRepaired())
         {
-            SetMessage("SHIP REPAIRED! YOU WIN!");
+            ShowDialogue("All ship systems are back online! Your memories return—the ship is ready for takeoff.", 7f, "panel_complete_" + GetInstanceID());
             if (winPanel != null)
             {
                 winPanel.SetActive(true);
@@ -243,7 +257,7 @@ public class RepairPanel : MonoBehaviour
         }
         else
         {
-            SetMessage(panelName + " repaired!");
+            ShowDialogue(panelName + " repaired! Power is returning to this section of the ship.", 4.5f, "panel_complete_" + GetInstanceID());
             Debug.Log("SUCCESS: " + panelName + " repaired!");
         }
     }
@@ -255,21 +269,37 @@ public class RepairPanel : MonoBehaviour
         {
             if (isRepaired)
             {
-                SetMessage(panelName + " repaired!");
+                ShowDialogue(panelName + " repaired!", 3f, "panel_complete_" + GetInstanceID());
                 return;
             }
 
             var missing = GetMissingItems();
-            var names = new List<string>();
+            var readyNames = new List<string>();
+            var neededNames = new List<string>();
             for (int i = 0; i < missing.Count; i++)
             {
                 var item = missing[i];
-                names.Add(string.IsNullOrEmpty(item.itemName) ? item.name : item.itemName);
+                string itemLabel = string.IsNullOrEmpty(item.itemName) ? item.name : item.itemName;
+                if (InventoryManager.Instance != null && InventoryManager.Instance.HasItem(item))
+                    readyNames.Add(itemLabel);
+                else
+                    neededNames.Add(itemLabel);
             }
 
             string invKey = InventoryManager.Bound("Inventory");
-            SetMessage("Press " + invKey + " to open inventory and select " +
-                string.Join(", ", names) + " to repair " + panelName);
+            if (readyNames.Count > 0)
+            {
+                string msg = "The " + panelName + " panel can be repaired now—you have " +
+                             string.Join(", ", readyNames) + ". Open your inventory (" + invKey + ") and use it here.";
+                if (neededNames.Count > 0)
+                    msg += " Still missing: " + string.Join(", ", neededNames) + ".";
+                ShowDialogue(msg, 0f, DialogueSourceId);
+            }
+            else if (neededNames.Count > 0)
+            {
+                ShowDialogue("The " + panelName + " panel is damaged. Venture outside the ship to find " +
+                             string.Join(", ", neededNames) + " to restore it.", 0f, DialogueSourceId);
+            }
             return;
         }
 
@@ -281,12 +311,13 @@ public class RepairPanel : MonoBehaviour
 
         if (playerResources.resourceCount >= resourcesRequired)
         {
-            SetMessage("Press " + InventoryManager.Bound("Interact") + " to repair the ship!");
+            ShowDialogue("The " + panelName + " can be repaired now. Interact (" +
+                         InventoryManager.Bound("Interact") + ") with the panel to restore power.", 0f, DialogueSourceId);
         }
         else
         {
-            SetMessage("You need " + resourcesRequired + " resources to repair the ship ("
-                + playerResources.resourceCount + "/" + resourcesRequired + ")");
+            ShowDialogue("The " + panelName + " needs " + resourcesRequired + " resources to repair (" +
+                         playerResources.resourceCount + "/" + resourcesRequired + ").", 0f, DialogueSourceId);
         }
     }
 
@@ -324,7 +355,7 @@ public class RepairPanel : MonoBehaviour
         }
 
         // Display victory message
-        SetMessage("SHIP REPAIRED! YOU WIN!");
+        ShowDialogue("All ship systems are back online! Your memories return—the ship is ready for takeoff.", 7f, "panel_complete_" + GetInstanceID());
 
         // Activate the win screen
         if (winPanel != null)
@@ -335,8 +366,13 @@ public class RepairPanel : MonoBehaviour
         Debug.Log("SUCCESS: Ship repaired! Player wins!");
     }
 
-    // Displays interaction messages
-    void SetMessage(string message)
+    void ShowDialogue(string message, float duration, string sourceId)
+    {
+        ClearLegacyText();
+        InventoryManager.ShowDialogue(panelName + " Panel", message, duration, sourceId);
+    }
+
+    void ClearLegacyText()
     {
         if (interactionText == null)
         {
@@ -344,9 +380,21 @@ public class RepairPanel : MonoBehaviour
         }
         if (interactionText != null)
         {
-            interactionText.enableWordWrapping = true;
-            interactionText.overflowMode = TextOverflowModes.Overflow;
-            interactionText.text = message;
+            interactionText.text = "";
+        }
+    }
+
+    // Displays interaction messages
+    void SetMessage(string message)
+    {
+        ClearLegacyText();
+        if (string.IsNullOrEmpty(message))
+        {
+            InventoryManager.ClearDialogue(DialogueSourceId);
+        }
+        else
+        {
+            InventoryManager.ShowDialogue(panelName + " Panel", message, 0f, DialogueSourceId);
         }
     }
 

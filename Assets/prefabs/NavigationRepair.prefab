@@ -99,10 +99,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 63eb9d798c6db48c086213e065652884, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  panelName: navigation
+  panelName: Navigation
   requiredItems:
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 11400000, guid: 58c3e96fd17ac4980900f64a9b6facf7, type: 2}
+  - {fileID: 11400000, guid: 9879a627accf640b19590bf4f884a41d, type: 2}
   objectiveId: nav
   playerResources: {fileID: 0}
   panelRenderer: {fileID: 0}

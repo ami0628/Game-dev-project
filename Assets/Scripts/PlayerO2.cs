@@ -87,8 +87,12 @@ public class PlayerO2 : MonoBehaviour
             tank = other.gameObject;
             playerNearby = true;
             if (pickupText != null)
-                pickupText.text = "Press " + InventoryManager.Bound("Interact") + " to pick up";
-
+                pickupText.text = "";
+            InventoryManager.ShowDialogue(
+                "OXYGEN SUPPLY",
+                "Oxygen will deplete outside the ship. Interact (" + InventoryManager.Bound("Interact") + ") to refill your suit's oxygen.",
+                0f,
+                "o2_pickup");
         }
        
     }
@@ -99,8 +103,9 @@ public class PlayerO2 : MonoBehaviour
         {
             tank = null;
             playerNearby = false;
-            pickupText.text = "";
-
+            if (pickupText != null)
+                pickupText.text = "";
+            InventoryManager.ClearDialogue("o2_pickup");
         }
     }
 
@@ -109,13 +114,25 @@ public class PlayerO2 : MonoBehaviour
         if (tank != null) 
         {
             Destroy(tank);
-           
         }
+        tank = null;
+        playerNearby = false;
+        if (pickupText != null)
+            pickupText.text = "";
+
         playerScript.hasOxygen = true;
         currentCapacity = totalCapacity;
         oxygenScript.SetMaxHealth(totalCapacity);
 
-        OnTriggerExit(tank.GetComponent<BoxCollider>());
+        if (InventoryManager.Instance != null)
+            InventoryManager.Instance.CompleteSubtask("o2");
+
+        InventoryManager.ClearDialogue("o2_pickup");
+        InventoryManager.ShowDialogue(
+            "OXYGEN SUPPLY",
+            "Oxygen refilled. That should buy enough time to search outside the ship.",
+            3.5f,
+            "o2_refilled");
     }
 
 }

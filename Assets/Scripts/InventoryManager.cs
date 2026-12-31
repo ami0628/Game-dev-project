@@ -42,6 +42,12 @@ public class InventoryManager : MonoBehaviour
 
     const int TabCount = 4;
     GameObject window;
+    GameObject hudChecklistPanel;
+    Transform hudChecklistList;
+    GameObject dialoguePanel;
+    TMP_Text dialogueSpeaker, dialogueBody;
+    string dialogueSource;
+    float dialogueClearTime;
     readonly GameObject[] pages = new GameObject[TabCount];
     readonly Image[] tabImgs = new Image[TabCount];
     RectTransform grid;
@@ -180,16 +186,7 @@ public class InventoryManager : MonoBehaviour
     {
         return new[]
         {
-            new MenuObjective
-            {
-                title = "Stay alive",
-                overview = "Oxygen runs out outside the ship. Keep your supplies topped up.",
-                subtasks = new[]
-                {
-                    T("o2", "Pick up an oxygen tank"),
-                    T("medkit", "If your health gets low, find the first-aid kit")
-                }
-            },
+
             new MenuObjective
             {
                 title = "Repair the ship generator",
@@ -247,6 +244,7 @@ public class InventoryManager : MonoBehaviour
         RefreshBindLabels();
         ShowTab(0);
         SetOpen(startOpen);
+        ShowDialogue("SUIT AI", "You awaken aboard your damaged ship. Search the ship and the alien terrain outside to recover parts and restore all systems. Collect oxygen tanks to survive the outside and avoid aggravating the aliens.", 7f, "intro");
     }
 
     void Update()
@@ -255,6 +253,14 @@ public class InventoryManager : MonoBehaviour
 
         if (Pressed("Inventory")) SetOpen(!window.activeSelf);
         else if (window.activeSelf && Down("Escape")) SetOpen(false);
+
+        if (!IsOpen && dialoguePanel != null && dialoguePanel.activeSelf && dialogueClearTime > 0f && Time.time >= dialogueClearTime)
+        {
+            dialoguePanel.SetActive(false);
+            dialogueBody.text = "";
+            dialogueSource = null;
+            dialogueClearTime = 0f;
+        }
     }
 
     void OnDestroy()
@@ -285,6 +291,38 @@ public class InventoryManager : MonoBehaviour
         items[d] -= n;
         if (items[d] <= 0) { items.Remove(d); if (selected == d) selected = null; }
         Refresh();
+    }
+
+    public bool HasItem(ItemData d)
+    {
+        return d != null && items.TryGetValue(d, out int count) && count > 0;
+    }
+
+    public static void ShowDialogue(string speaker, string message, float duration = 0f, string sourceId = null)
+    {
+        if (Instance == null || Instance.dialoguePanel == null) return;
+        if (string.IsNullOrEmpty(message))
+        {
+            ClearDialogue(sourceId);
+            return;
+        }
+
+        Instance.dialogueSource = sourceId;
+        Instance.dialogueClearTime = duration > 0f ? Time.time + duration : 0f;
+        Instance.dialogueSpeaker.text = string.IsNullOrEmpty(speaker) ? "SHIP LOG" : speaker.ToUpperInvariant();
+        Instance.dialogueBody.text = message;
+        Instance.dialoguePanel.SetActive(!IsOpen);
+    }
+
+    public static void ClearDialogue(string sourceId = null)
+    {
+        if (Instance == null || Instance.dialoguePanel == null) return;
+        if (!string.IsNullOrEmpty(sourceId) && Instance.dialogueSource != sourceId) return;
+
+        Instance.dialogueSource = null;
+        Instance.dialogueClearTime = 0f;
+        Instance.dialogueBody.text = "";
+        Instance.dialoguePanel.SetActive(false);
     }
 
     MenuSubTask Find(string id)
@@ -431,6 +469,81 @@ public class InventoryManager : MonoBehaviour
         objText = ScrollText((RectTransform)pages[1].transform, 20);
         controlsText = ScrollText((RectTransform)pages[2].transform, 22);
         BuildSettingsPage((RectTransform)pages[3].transform);
+
+        BuildHudChecklist(cgo.transform);
+        BuildDialogueBox(cgo.transform);
+    }
+
+    void BuildHudChecklist(Transform canvasRoot)
+    {
+        var panel = R("HudObjectivesPanel", canvasRoot, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, Vector2.zero);
+        panel.pivot = new Vector2(0, 1);
+        panel.anchoredPosition = new Vector2(16, -16);
+        panel.sizeDelta = new Vector2(360, 0);
+        Box(panel, new Color(PanelCol.r, PanelCol.g, PanelCol.b, 0.88f));
+
+        var vlg = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+        vlg.padding = new RectOffset(10, 10, 10, 10);
+        vlg.spacing = 6;
+        vlg.childControlWidth = true;
+        vlg.childControlHeight = true;
+        vlg.childForceExpandWidth = true;
+        vlg.childForceExpandHeight = false;
+
+        var fit = panel.gameObject.AddComponent<ContentSizeFitter>();
+        fit.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+        fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        var headerRt = R("Header", panel, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        var headerBg = Box(headerRt, SlotCol);
+        headerBg.raycastTarget = false;
+        var headerLayout = headerRt.gameObject.AddComponent<LayoutElement>();
+        headerLayout.preferredHeight = 26;
+        var headerTxt = Txt(R("Title", headerRt, Vector2.zero, Vector2.one, new Vector2(8, 0), new Vector2(-8, 0)),
+                            14, TextAlignmentOptions.MidlineLeft, "OBJECTIVES");
+        headerTxt.fontStyle = FontStyles.Bold;
+        headerTxt.color = new Color(0.5f, 0.85f, 1f);
+
+        var listRt = R("List", panel, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        var listVlg = listRt.gameObject.AddComponent<VerticalLayoutGroup>();
+        listVlg.spacing = 6;
+        listVlg.childControlWidth = true;
+        listVlg.childControlHeight = true;
+        listVlg.childForceExpandWidth = true;
+        listVlg.childForceExpandHeight = false;
+        var listFit = listRt.gameObject.AddComponent<ContentSizeFitter>();
+        listFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        hudChecklistPanel = panel.gameObject;
+        hudChecklistList = listRt;
+    }
+
+    void BuildDialogueBox(Transform canvasRoot)
+    {
+        var panel = R("HudDialoguePanel", canvasRoot, new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, Vector2.zero);
+        panel.pivot = new Vector2(0.5f, 0);
+        panel.anchoredPosition = new Vector2(0, 20);
+        panel.sizeDelta = new Vector2(760, 118);
+        Box(panel, new Color(PanelCol.r, PanelCol.g, PanelCol.b, 0.92f));
+
+        var headerRt = R("SpeakerBar", panel, new Vector2(0, 1), new Vector2(1, 1), new Vector2(10, -34), new Vector2(-10, -8));
+        var headerBg = Box(headerRt, SlotCol);
+        headerBg.raycastTarget = false;
+        dialogueSpeaker = Txt(R("Speaker", headerRt, Vector2.zero, Vector2.one, new Vector2(10, 0), new Vector2(-10, 0)),
+                              15, TextAlignmentOptions.MidlineLeft, "SHIP LOG");
+        dialogueSpeaker.fontStyle = FontStyles.Bold;
+        dialogueSpeaker.color = new Color(0.5f, 0.85f, 1f);
+
+        var bodyBg = R("BodyBg", panel, Vector2.zero, Vector2.one, new Vector2(10, 10), new Vector2(-10, -40));
+        var bodyImg = Box(bodyBg, DarkCol);
+        bodyImg.raycastTarget = false;
+        dialogueBody = Txt(R("BodyText", bodyBg, Vector2.zero, Vector2.one, new Vector2(12, 8), new Vector2(-12, -8)),
+                           17, TextAlignmentOptions.TopLeft, "");
+        dialogueBody.enableWordWrapping = true;
+        dialogueBody.richText = true;
+
+        dialoguePanel = panel.gameObject;
+        dialoguePanel.SetActive(false);
     }
 
     void BuildInventoryPage(RectTransform p)
@@ -581,6 +694,68 @@ public class InventoryManager : MonoBehaviour
             sb.AppendLine();
         }
         objText.text = sb.ToString();
+        RefreshHudChecklist();
+    }
+
+    void RefreshHudChecklist()
+    {
+        if (hudChecklistList == null) return;
+
+        foreach (Transform c in hudChecklistList)
+        {
+            c.gameObject.SetActive(false);
+            Destroy(c.gameObject);
+        }
+
+        if (objectives == null) return;
+
+        foreach (var o in objectives)
+        {
+            if (o == null) continue;
+
+            int d = 0, n = o.subtasks == null ? 0 : o.subtasks.Length;
+            if (n > 0) foreach (var s in o.subtasks) if (s.Done) d++;
+            bool objDone = n > 0 && d == n;
+
+            var card = R("ObjectiveCard", hudChecklistList, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var cardImg = Box(card, DarkCol);
+            cardImg.raycastTarget = false;
+
+            var vlg = card.gameObject.AddComponent<VerticalLayoutGroup>();
+            vlg.padding = new RectOffset(8, 8, 6, 6);
+            vlg.spacing = 3;
+            vlg.childControlWidth = true;
+            vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true;
+            vlg.childForceExpandHeight = false;
+
+            var fit = card.gameObject.AddComponent<ContentSizeFitter>();
+            fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            string titleColor = objDone ? "#66FF99" : "#7FD8FF";
+            string titleMark = objDone ? "[x]" : "[ ]";
+            var titleTxt = Txt(R("ObjTitle", card, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero),
+                               14, TextAlignmentOptions.TopLeft,
+                               "<color=" + titleColor + ">" + titleMark + "  " + o.title + "</color>  <color=#999999>(" + d + "/" + n + ")</color>");
+            titleTxt.richText = true;
+            titleTxt.fontStyle = FontStyles.Bold;
+            titleTxt.enableWordWrapping = true;
+
+            if (o.subtasks != null)
+            {
+                foreach (var s in o.subtasks)
+                {
+                    string prog = s.required > 1 ? " (" + Mathf.Min(s.progress, s.required) + "/" + s.required + ")" : "";
+                    string line = s.Done
+                        ? "<color=#66FF99>  [x] " + s.text + prog + "</color>"
+                        : "<color=#E6EEF5>  [ ] " + s.text + prog + "</color>";
+                    var subTxt = Txt(R("SubTask", card, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero),
+                                     13, TextAlignmentOptions.TopLeft, line);
+                    subTxt.richText = true;
+                    subTxt.enableWordWrapping = true;
+                }
+            }
+        }
     }
 
     void RefreshControls()
@@ -604,6 +779,10 @@ public class InventoryManager : MonoBehaviour
     {
         window.SetActive(open);
         IsOpen = open;
+        if (hudChecklistPanel != null) hudChecklistPanel.SetActive(!open);
+        if (dialoguePanel != null)
+            dialoguePanel.SetActive(!open && dialogueBody != null && !string.IsNullOrEmpty(dialogueBody.text));
+
         if (open)
         {
             if (!timePaused)

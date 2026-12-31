@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
-  m_IndirectSpecularColor: {r: 0.20673868, g: 0.10813938, b: 0.07018164, a: 1}
+  m_IndirectSpecularColor: {r: 0.18028358, g: 0.22571376, b: 0.30692235, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -3991,7 +3991,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &206775554
 RectTransform:
   m_ObjectHideFlags: 0
@@ -12173,6 +12173,113 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[0].title
+      value: Repair the ship generator
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[1].title
+      value: Repair the ship navigation
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[2].title
+      value: Repair the ships' engine
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[0].overview
+      value: The ship generator is badly damaged. Venture outside and find the resource
+        that will restore its functionality for takeoff.
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[1].overview
+      value: The ship's navigation screen was split apart. Venture outside and find
+        the resource that will restore its functionality for takeoff.
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[2].overview
+      value: The ship's engine components have been scattered. Venture outside and
+        find the resource that will restore its functionality for takeoff.
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[0].subtasks.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[1].subtasks.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[0].subtasks.Array.data[0].id
+      value: collect_gen
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[0].subtasks.Array.data[1].id
+      value: gen
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[1].subtasks.Array.data[0].id
+      value: collect_nav_conductor
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[1].subtasks.Array.data[1].id
+      value: collect_nav_screen
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[1].subtasks.Array.data[2].id
+      value: nav
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[2].subtasks.Array.data[0].id
+      value: collect_engine_cog
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[2].subtasks.Array.data[1].id
+      value: collect_engine_motor
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[2].subtasks.Array.data[2].id
+      value: engine
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[0].subtasks.Array.data[0].text
+      value: Collect the generator electricity source
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[0].subtasks.Array.data[1].text
+      value: Repair the generator
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[1].subtasks.Array.data[0].text
+      value: Collect the navigation conductor panel
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[1].subtasks.Array.data[1].text
+      value: Collect the navigation screen panel
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[1].subtasks.Array.data[2].text
+      value: Repair the navigation panel
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[2].subtasks.Array.data[0].text
+      value: Collect the engine cog
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[2].subtasks.Array.data[1].text
+      value: Collect the engine motor
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[2].subtasks.Array.data[2].text
+      value: Repair the engine
+      objectReference: {fileID: 0}
+    - target: {fileID: 3762797498068317219, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
+      propertyPath: objectives.Array.data[1].subtasks.Array.data[2].required
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7697891089902757792, guid: 53aad77f671b148d3b7f440c52838142, type: 3}
       propertyPath: m_Name
       value: InventoryManager
@@ -13227,7 +13334,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &762201455
 RectTransform:
   m_ObjectHideFlags: 0
@@ -26967,6 +27074,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: NavigationRepairPanel
       objectReference: {fileID: 0}
+    - target: {fileID: 8644483629461089856, guid: b575529ac4b29429095e290e098e9486, type: 3}
+      propertyPath: winPanel
+      value: 
+      objectReference: {fileID: 388974506}
+    - target: {fileID: 8644483629461089856, guid: b575529ac4b29429095e290e098e9486, type: 3}
+      propertyPath: interactionText
+      value: 
+      objectReference: {fileID: 206775555}
     - target: {fileID: 8717165526770369385, guid: b575529ac4b29429095e290e098e9486, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.5
@@ -34447,7 +34562,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1859696625
 RectTransform:
   m_ObjectHideFlags: 0
