@@ -756,7 +756,7 @@ public class InventoryManager : MonoBehaviour
         RefreshHudChecklist();
     }
 
-    // Rebuilds the top-left HUD checklist so objectives and their subtasks appear sequentially
+    // Rebuilds the top-left HUD checklist so only a singular MenuObjective is displayed at a time
     void RefreshHudChecklist()
     {
         if (hudChecklistList == null) return;
@@ -767,88 +767,80 @@ public class InventoryManager : MonoBehaviour
             Destroy(c.gameObject);
         }
 
-        if (objectives == null) return;
+        if (objectives == null || objectives.Length == 0) return;
 
-        bool shownNextMainObjective = false;
+        // Pick the single active objective: the first incomplete objective after passive survival (index 0),
+        // or the last objective if all are completed.
+        MenuObjective activeObj = null;
+        bool activeDone = false;
+        int activeDoneCount = 0;
+        int activeTotalCount = 0;
 
         for (int i = 0; i < objectives.Length; i++)
         {
             var o = objectives[i];
             if (o == null) continue;
+            // Skip passive survival objective (index 0) so repair objectives are tracked sequentially
+            if (i == 0 && objectives.Length > 1) continue;
 
             int d = 0, n = o.subtasks == null ? 0 : o.subtasks.Length;
-            bool hasProgress = false;
-            if (n > 0)
-            {
-                foreach (var s in o.subtasks)
-                {
-                    if (s.Done) d++;
-                    if (s.progress > 0) hasProgress = true;
-                }
-            }
+            if (n > 0) foreach (var s in o.subtasks) if (s.Done) d++;
             bool objDone = n > 0 && d == n;
 
-            // Index 0 ("Stay alive") is passive survival guidance; subsequent objectives unlock sequentially
-            bool isSurvival = i == 0;
-            bool shouldShow = isSurvival || objDone || hasProgress;
-            if (!shouldShow && !shownNextMainObjective)
+            activeObj = o;
+            activeDone = objDone;
+            activeDoneCount = d;
+            activeTotalCount = n;
+
+            if (!objDone) break;
+        }
+
+        if (activeObj == null) return;
+
+        var card = R("ObjectiveCard", hudChecklistList, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        var cardImg = Box(card, DarkCol);
+        cardImg.raycastTarget = false;
+
+        var vlg = card.gameObject.AddComponent<VerticalLayoutGroup>();
+        vlg.padding = new RectOffset(8, 8, 6, 6);
+        vlg.spacing = 3;
+        vlg.childControlWidth = true;
+        vlg.childControlHeight = true;
+        vlg.childForceExpandWidth = true;
+        vlg.childForceExpandHeight = false;
+
+        var fit = card.gameObject.AddComponent<ContentSizeFitter>();
+        fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        string titleColor = activeDone ? "#66FF99" : "#7FD8FF";
+        string titleMark = activeDone ? "[x]" : "[ ]";
+        var titleTxt = Txt(R("ObjTitle", card, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero),
+                           14, TextAlignmentOptions.TopLeft,
+                           "<color=" + titleColor + ">" + titleMark + "  " + activeObj.title + "</color>  <color=#999999>(" + activeDoneCount + "/" + activeTotalCount + ")</color>");
+        titleTxt.richText = true;
+        titleTxt.fontStyle = FontStyles.Bold;
+        titleTxt.enableWordWrapping = true;
+
+        if (activeObj.subtasks != null)
+        {
+            // Within the active objective, show completed subtasks and only the next incomplete subtask
+            bool shownNextSubtask = false;
+            foreach (var s in activeObj.subtasks)
             {
-                shouldShow = true;
-                shownNextMainObjective = true;
-            }
-            else if (!isSurvival && !objDone && hasProgress)
-            {
-                // An in-progress incomplete objective counts as the current active sequential objective
-                shownNextMainObjective = true;
-            }
-
-            if (!shouldShow) continue;
-
-            var card = R("ObjectiveCard", hudChecklistList, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            var cardImg = Box(card, DarkCol);
-            cardImg.raycastTarget = false;
-
-            var vlg = card.gameObject.AddComponent<VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(8, 8, 6, 6);
-            vlg.spacing = 3;
-            vlg.childControlWidth = true;
-            vlg.childControlHeight = true;
-            vlg.childForceExpandWidth = true;
-            vlg.childForceExpandHeight = false;
-
-            var fit = card.gameObject.AddComponent<ContentSizeFitter>();
-            fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            string titleColor = objDone ? "#66FF99" : "#7FD8FF";
-            string titleMark = objDone ? "[x]" : "[ ]";
-            var titleTxt = Txt(R("ObjTitle", card, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero),
-                               14, TextAlignmentOptions.TopLeft,
-                               "<color=" + titleColor + ">" + titleMark + "  " + o.title + "</color>  <color=#999999>(" + d + "/" + n + ")</color>");
-            titleTxt.richText = true;
-            titleTxt.fontStyle = FontStyles.Bold;
-            titleTxt.enableWordWrapping = true;
-
-            if (o.subtasks != null)
-            {
-                // Within each objective, show completed subtasks and only the next incomplete subtask
-                bool shownNextSubtask = false;
-                foreach (var s in o.subtasks)
+                if (!s.Done)
                 {
-                    if (!s.Done)
-                    {
-                        if (shownNextSubtask) continue;
-                        shownNextSubtask = true;
-                    }
-
-                    string prog = s.required > 1 ? " (" + Mathf.Min(s.progress, s.required) + "/" + s.required + ")" : "";
-                    string line = s.Done
-                        ? "<color=#66FF99>  [x] " + s.text + prog + "</color>"
-                        : "<color=#E6EEF5>  [ ] " + s.text + prog + "</color>";
-                    var subTxt = Txt(R("SubTask", card, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero),
-                                     13, TextAlignmentOptions.TopLeft, line);
-                    subTxt.richText = true;
-                    subTxt.enableWordWrapping = true;
+                    if (shownNextSubtask) continue;
+                    shownNextSubtask = true;
                 }
+
+                string prog = s.required > 1 ? " (" + Mathf.Min(s.progress, s.required) + "/" + s.required + ")" : "";
+                string line = s.Done
+                    ? "<color=#66FF99>  [x] " + s.text + prog + "</color>"
+                    : "<color=#E6EEF5>  [ ] " + s.text + prog + "</color>";
+                var subTxt = Txt(R("SubTask", card, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero),
+                                 13, TextAlignmentOptions.TopLeft, line);
+                subTxt.richText = true;
+                subTxt.enableWordWrapping = true;
             }
         }
     }
