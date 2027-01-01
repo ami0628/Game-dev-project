@@ -41,7 +41,7 @@ public class InventoryManager : MonoBehaviour
     readonly Dictionary<ItemData, int> items = new Dictionary<ItemData, int>();
     ItemData selected;
 
-    const int TabCount = 4;
+    const int TabCount = 5;
     GameObject window;
     GameObject hudChecklistPanel;
     Transform hudChecklistList;
@@ -494,7 +494,7 @@ public class InventoryManager : MonoBehaviour
         Box(wrt, PanelCol);
         window = wrt.gameObject;
 
-        string[] names = { "INVENTORY", "OBJECTIVES", "CONTROLS", "SETTINGS" };
+        string[] names = { "INVENTORY", "OBJECTIVES", "CONTROLS", "SETTINGS", "ALBUM" };
         for (int i = 0; i < TabCount; i++)
         {
             int idx = i;

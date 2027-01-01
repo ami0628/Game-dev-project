@@ -47,21 +47,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   startOpen: 0
   objectives:
-  - title: Stay alive
-    overview: Oxygen runs out outside the ship. Keep your supplies topped up.
-    subtasks:
-    - id: o2
-      text: Pick up an oxygen tank
-      required: 1
-      progress: 0
-    - id: medkit
-      text: Find the first-aid kit when your health gets low
-      required: 1
-      progress: 0
-    - id: aliens
-      text: Don't aggrevate the aliens
-      required: 1
-      progress: 0
   - title: Repair the ship generator
     overview: The ship generator is badly damaged. Venture outside and find the resource
       that will restore its functionality for takeoff.
