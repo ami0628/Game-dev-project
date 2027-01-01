@@ -16,6 +16,7 @@ TagManager:
   - Outside Obj Parent
   - Green Alien
   - Red Alien
+  - Mini O2
   layers:
   - Default
   - TransparentFX

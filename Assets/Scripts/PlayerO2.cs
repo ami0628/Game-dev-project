@@ -15,6 +15,7 @@ public class PlayerO2 : MonoBehaviour
     // capacities of O2 
     public float currentCapacity;
     public float totalCapacity;
+    public float miniIncrease;
 
     // script reference
     private PlayerDeath playerScript;
@@ -38,6 +39,7 @@ public class PlayerO2 : MonoBehaviour
         // capacity represents seconds of usage
         totalCapacity = currentCapacity = timer = 30;
         currentCapacity = totalCapacity;
+        miniIncrease = 15;
 
         // initialise UI bar - starts full
         oxygenScript.SetMaxHealth(totalCapacity);
@@ -82,8 +84,8 @@ public class PlayerO2 : MonoBehaviour
 
     // refill oxygen when player picks up an O2 tank
     private void OnTriggerEnter(Collider other)
-    { 
-        if (other.CompareTag("O2")) 
+    {
+        if (other.CompareTag("O2") || other.CompareTag("Mini O2"))
         {
             tank = other.gameObject;
             playerNearby = true;
@@ -100,7 +102,7 @@ public class PlayerO2 : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("O2"))
+        if (other.CompareTag("O2") || other.CompareTag("Mini O2"))
         {
             tank = null;
             playerNearby = false;
@@ -113,18 +115,23 @@ public class PlayerO2 : MonoBehaviour
     // Refills the player's oxygen, completes the "o2" objective, and shows confirmation dialogue
     private void Pickup() 
     {
-        if (tank != null) 
-        {
-            Destroy(tank);
-        }
-        tank = null;
+        
         playerNearby = false;
         if (pickupText != null)
             pickupText.text = "";
 
         playerScript.hasOxygen = true;
-        currentCapacity = totalCapacity;
-        oxygenScript.SetMaxHealth(totalCapacity);
+
+        if (tank.CompareTag("Mini O2"))
+        {
+            currentCapacity += miniIncrease;
+            oxygenScript.SetHealth(currentCapacity, totalCapacity);
+        }
+        else if (tank.CompareTag("O2"))
+        {
+            currentCapacity = totalCapacity;
+            oxygenScript.SetMaxHealth(totalCapacity);
+        }
 
         if (InventoryManager.Instance != null)
             InventoryManager.Instance.CompleteSubtask("o2");
@@ -135,6 +142,12 @@ public class PlayerO2 : MonoBehaviour
             "Oxygen refilled. That should buy enough time to search outside the ship.",
             3.5f,
             "o2_refilled");
+
+        if (tank != null)
+        {
+            Destroy(tank);
+        }
+        tank = null;
     }
 
 }
