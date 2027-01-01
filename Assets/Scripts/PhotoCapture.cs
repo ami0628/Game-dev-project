@@ -33,13 +33,11 @@ public class PhotoCapture : MonoBehaviour
         if(InventoryManager.Pressed("Photo"))
         {
 
-            // toggle camera
-
             if (!viewingPhoto)
             {
-                StartCoroutine(CameraFlashEffect());
                 StartCoroutine(CapturePhoto());
             }
+
         }
     }
 
