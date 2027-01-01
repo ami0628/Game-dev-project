@@ -67,7 +67,7 @@ public class SceneController : MonoBehaviour
             }
             else if(currentScene == "OutsideEnv")
             {
-                SceneManager.LoadScene(4);
+                SceneManager.LoadScene(2);
             }
 
         }
@@ -76,7 +76,7 @@ public class SceneController : MonoBehaviour
     // change scene to ship environemnt - used for respawn in PlayerDeath script
     public void LoadShip()
     {
-        SceneManager.LoadScene(4);
+        SceneManager.LoadScene(2);
         ShowObjects(true, shipObjs);
         ShowObjects(false, outsideObjs);
     }
