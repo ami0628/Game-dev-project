@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
-  m_IndirectSpecularColor: {r: 0.18028352, g: 0.22571376, b: 0.30692244, a: 1}
+  m_IndirectSpecularColor: {r: 0.18028326, g: 0.22571346, b: 0.3069221, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -4120,115 +4120,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 497961a156e672780253b63ccd9ed87f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HeyHeyThere.PixelUISciFiFree::HeyHeyThere.PixelUISciFiFree.PixelButton
-  m_EnableCalled: 0
-  m_Navigation:
-    m_Mode: 3
-    m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
-    m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
-    m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
-  m_Colors:
-    m_NormalColor:
-      r: 1
-      g: 1
-      b: 1
-      a: 1
-    m_HighlightedColor:
-      r: 0.9607843
-      g: 0.9607843
-      b: 0.9607843
-      a: 1
-    m_PressedColor:
-      r: 0.78431374
-      g: 0.78431374
-      b: 0.78431374
-      a: 1
-    m_SelectedColor:
-      r: 0.9607843
-      g: 0.9607843
-      b: 0.9607843
-      a: 1
-    m_DisabledColor:
-      r: 0.78431374
-      g: 0.78431374
-      b: 0.78431374
-      a: 0.5019608
-    m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
-  m_SpriteState: {m_HighlightedSprite: {fileID: 21300000, guid: 702384427170f4ae0debdb629953fbd8, type: 3}, m_PressedSprite: {fileID: 21300000, guid: edd8137c460a500816b98ce1ecec0c29, type: 3}, m_SelectedSprite: {fileID: 21300000, guid: edd8137c460a500816b98ce1ecec0c29, type: 3}, m_DisabledSprite: {fileID: 0}}
-  m_AnimationTriggers:
-    m_NormalTrigger: Normal
-    m_HighlightedTrigger: Highlighted
-    m_PressedTrigger: Pressed
-    m_SelectedTrigger: Selected
-    m_DisabledTrigger: Disabled
-  m_Interactable: 1
-  m_TargetGraphic: {fileID: 163154092}
-  m_GroupsAllowInteraction: 1
-  m_CurrentIndex: -1
-  <isPointerInside>k__BackingField: 0
-  <isPointerDown>k__BackingField: 0
-  <hasSelection>k__BackingField: 0
-  m_OnClick:
-    m_PersistentCalls:
-      m_Calls: []
-    m_CallsDirty: 1
-  label: {fileID: 243188231}
-  icon: {fileID: 1834400378}
-  focus: {fileID: 1696070464}
-  textNormal:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  textHover:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  textPressed:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  textDisabled:
-    r: 0.5
-    g: 0.5
-    b: 0.5
-    a: 1
-  iconNormal:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  iconHover:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  iconPressed:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  iconDisabled:
-    r: 1
-    g: 1
-    b: 1
-    a: 0.4
-  padding:
-    m_Left: 5
-    m_Right: 5
-    m_Top: 4
-    m_Bottom: 1
-  pressedPadding:
-    m_Left: 5
-    m_Right: 5
-    m_Top: 4
-    m_Bottom: 1
-  isOn: 0
 --- !u!114 &163154091
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21718,115 +21609,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 497961a156e672780253b63ccd9ed87f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HeyHeyThere.PixelUISciFiFree::HeyHeyThere.PixelUISciFiFree.PixelButton
-  m_EnableCalled: 0
-  m_Navigation:
-    m_Mode: 3
-    m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
-    m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
-    m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
-  m_Colors:
-    m_NormalColor:
-      r: 1
-      g: 1
-      b: 1
-      a: 1
-    m_HighlightedColor:
-      r: 0.9607843
-      g: 0.9607843
-      b: 0.9607843
-      a: 1
-    m_PressedColor:
-      r: 0.78431374
-      g: 0.78431374
-      b: 0.78431374
-      a: 1
-    m_SelectedColor:
-      r: 0.9607843
-      g: 0.9607843
-      b: 0.9607843
-      a: 1
-    m_DisabledColor:
-      r: 0.78431374
-      g: 0.78431374
-      b: 0.78431374
-      a: 0.5019608
-    m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
-  m_SpriteState: {m_HighlightedSprite: {fileID: 21300000, guid: 702384427170f4ae0debdb629953fbd8, type: 3}, m_PressedSprite: {fileID: 21300000, guid: edd8137c460a500816b98ce1ecec0c29, type: 3}, m_SelectedSprite: {fileID: 21300000, guid: edd8137c460a500816b98ce1ecec0c29, type: 3}, m_DisabledSprite: {fileID: 0}}
-  m_AnimationTriggers:
-    m_NormalTrigger: Normal
-    m_HighlightedTrigger: Highlighted
-    m_PressedTrigger: Pressed
-    m_SelectedTrigger: Selected
-    m_DisabledTrigger: Disabled
-  m_Interactable: 1
-  m_TargetGraphic: {fileID: 882156427}
-  m_GroupsAllowInteraction: 1
-  m_CurrentIndex: -1
-  <isPointerInside>k__BackingField: 0
-  <isPointerDown>k__BackingField: 0
-  <hasSelection>k__BackingField: 0
-  m_OnClick:
-    m_PersistentCalls:
-      m_Calls: []
-    m_CallsDirty: 1
-  label: {fileID: 2039758364}
-  icon: {fileID: 249565071}
-  focus: {fileID: 936500869}
-  textNormal:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  textHover:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  textPressed:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  textDisabled:
-    r: 0.5
-    g: 0.5
-    b: 0.5
-    a: 1
-  iconNormal:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  iconHover:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  iconPressed:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  iconDisabled:
-    r: 1
-    g: 1
-    b: 1
-    a: 0.4
-  padding:
-    m_Left: 5
-    m_Right: 5
-    m_Top: 4
-    m_Bottom: 1
-  pressedPadding:
-    m_Left: 5
-    m_Right: 5
-    m_Top: 4
-    m_Bottom: 1
-  isOn: 0
 --- !u!114 &882156426
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22613,115 +22395,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 497961a156e672780253b63ccd9ed87f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HeyHeyThere.PixelUISciFiFree::HeyHeyThere.PixelUISciFiFree.PixelButton
-  m_EnableCalled: 0
-  m_Navigation:
-    m_Mode: 3
-    m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
-    m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
-    m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
-  m_Colors:
-    m_NormalColor:
-      r: 1
-      g: 1
-      b: 1
-      a: 1
-    m_HighlightedColor:
-      r: 0.9607843
-      g: 0.9607843
-      b: 0.9607843
-      a: 1
-    m_PressedColor:
-      r: 0.78431374
-      g: 0.78431374
-      b: 0.78431374
-      a: 1
-    m_SelectedColor:
-      r: 0.9607843
-      g: 0.9607843
-      b: 0.9607843
-      a: 1
-    m_DisabledColor:
-      r: 0.78431374
-      g: 0.78431374
-      b: 0.78431374
-      a: 0.5019608
-    m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
-  m_SpriteState: {m_HighlightedSprite: {fileID: 21300000, guid: 702384427170f4ae0debdb629953fbd8, type: 3}, m_PressedSprite: {fileID: 21300000, guid: edd8137c460a500816b98ce1ecec0c29, type: 3}, m_SelectedSprite: {fileID: 21300000, guid: edd8137c460a500816b98ce1ecec0c29, type: 3}, m_DisabledSprite: {fileID: 0}}
-  m_AnimationTriggers:
-    m_NormalTrigger: Normal
-    m_HighlightedTrigger: Highlighted
-    m_PressedTrigger: Pressed
-    m_SelectedTrigger: Selected
-    m_DisabledTrigger: Disabled
-  m_Interactable: 1
-  m_TargetGraphic: {fileID: 920616511}
-  m_GroupsAllowInteraction: 1
-  m_CurrentIndex: -1
-  <isPointerInside>k__BackingField: 0
-  <isPointerDown>k__BackingField: 0
-  <hasSelection>k__BackingField: 0
-  m_OnClick:
-    m_PersistentCalls:
-      m_Calls: []
-    m_CallsDirty: 1
-  label: {fileID: 1898911097}
-  icon: {fileID: 703784019}
-  focus: {fileID: 1936079940}
-  textNormal:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  textHover:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  textPressed:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  textDisabled:
-    r: 0.5
-    g: 0.5
-    b: 0.5
-    a: 1
-  iconNormal:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  iconHover:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  iconPressed:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  iconDisabled:
-    r: 1
-    g: 1
-    b: 1
-    a: 0.4
-  padding:
-    m_Left: 5
-    m_Right: 5
-    m_Top: 4
-    m_Bottom: 1
-  pressedPadding:
-    m_Left: 5
-    m_Right: 5
-    m_Top: 4
-    m_Bottom: 1
-  isOn: 0
 --- !u!114 &920616510
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -29167,8 +28840,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1e34964dd7b5ce2481a58f908792aa48, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HeyHeyThere.PixelUISciFiFree::HeyHeyThere.PixelUISciFiFree.PixelLabel
-  main: {fileID: 1140474553}
-  shadow: {fileID: 236575327}
 --- !u!114 &1164082225
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -34882,38 +34553,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf42fb3d519e8be4dba6045820bb5bb3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HeyHeyThere.PixelUISciFiFree::HeyHeyThere.PixelUISciFiFree.PixelTabs
-  bar: {fileID: 1736820670}
-  pages: {fileID: 893317435}
-  selected: {fileID: 21300000, guid: 24a2abbdbcdb0cb3b960c52c3409401f, type: 3}
-  unselected: {fileID: 21300000, guid: edd8137c460a500816b98ce1ecec0c29, type: 3}
-  hovered: {fileID: 21300000, guid: 702384427170f4ae0debdb629953fbd8, type: 3}
-  textSelected:
-    r: 0.784
-    g: 0.98
-    b: 1
-    a: 1
-  textUnselected:
-    r: 0.125
-    g: 0.439
-    b: 0.573
-    a: 1
-  textHovered:
-    r: 0.251
-    g: 0.816
-    b: 0.925
-    a: 1
-  selectedPadding:
-    m_Left: 5
-    m_Right: 5
-    m_Top: 3
-    m_Bottom: 2
-  unselectedPadding:
-    m_Left: 5
-    m_Right: 5
-    m_Top: 4
-    m_Bottom: 1
-  current: 0
-  tabs: []
 --- !u!114 &1393007660
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35166,8 +34805,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca85c38cf345fcda36e08f11be986997, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  artHeight: 240
-  scaler: {fileID: 0}
 --- !u!114 &1398516227
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -38135,6 +37772,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 400014, guid: 02dd6406ed1ebc248b2fafd0485e0de9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1810138136}
+    - targetCorrespondingSourceObject: {fileID: 400014, guid: 02dd6406ed1ebc248b2fafd0485e0de9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1819913076}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 100014, guid: 02dd6406ed1ebc248b2fafd0485e0de9, type: 3}
       insertIndex: -1
@@ -41984,115 +41624,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 497961a156e672780253b63ccd9ed87f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: HeyHeyThere.PixelUISciFiFree::HeyHeyThere.PixelUISciFiFree.PixelButton
-  m_EnableCalled: 0
-  m_Navigation:
-    m_Mode: 3
-    m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
-    m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
-    m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
-  m_Colors:
-    m_NormalColor:
-      r: 1
-      g: 1
-      b: 1
-      a: 1
-    m_HighlightedColor:
-      r: 0.9607843
-      g: 0.9607843
-      b: 0.9607843
-      a: 1
-    m_PressedColor:
-      r: 0.78431374
-      g: 0.78431374
-      b: 0.78431374
-      a: 1
-    m_SelectedColor:
-      r: 0.9607843
-      g: 0.9607843
-      b: 0.9607843
-      a: 1
-    m_DisabledColor:
-      r: 0.78431374
-      g: 0.78431374
-      b: 0.78431374
-      a: 0.5019608
-    m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
-  m_SpriteState: {m_HighlightedSprite: {fileID: 21300000, guid: 702384427170f4ae0debdb629953fbd8, type: 3}, m_PressedSprite: {fileID: 21300000, guid: edd8137c460a500816b98ce1ecec0c29, type: 3}, m_SelectedSprite: {fileID: 21300000, guid: edd8137c460a500816b98ce1ecec0c29, type: 3}, m_DisabledSprite: {fileID: 0}}
-  m_AnimationTriggers:
-    m_NormalTrigger: Normal
-    m_HighlightedTrigger: Highlighted
-    m_PressedTrigger: Pressed
-    m_SelectedTrigger: Selected
-    m_DisabledTrigger: Disabled
-  m_Interactable: 1
-  m_TargetGraphic: {fileID: 1651258712}
-  m_GroupsAllowInteraction: 1
-  m_CurrentIndex: -1
-  <isPointerInside>k__BackingField: 0
-  <isPointerDown>k__BackingField: 0
-  <hasSelection>k__BackingField: 0
-  m_OnClick:
-    m_PersistentCalls:
-      m_Calls: []
-    m_CallsDirty: 1
-  label: {fileID: 948202742}
-  icon: {fileID: 212825485}
-  focus: {fileID: 2038960158}
-  textNormal:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  textHover:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  textPressed:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  textDisabled:
-    r: 0.5
-    g: 0.5
-    b: 0.5
-    a: 1
-  iconNormal:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  iconHover:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  iconPressed:
-    r: 1
-    g: 1
-    b: 1
-    a: 1
-  iconDisabled:
-    r: 1
-    g: 1
-    b: 1
-    a: 0.4
-  padding:
-    m_Left: 5
-    m_Right: 5
-    m_Top: 4
-    m_Bottom: 1
-  pressedPadding:
-    m_Left: 5
-    m_Right: 5
-    m_Top: 4
-    m_Bottom: 1
-  isOn: 0
 --- !u!114 &1651258711
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -47069,7 +46600,7 @@ Light:
   m_Type: 2
   m_Shape: 0
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 10
+  m_Intensity: 9999
   m_Range: 200
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -47127,12 +46658,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1819913073}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.099999905, y: 9.56, z: 3.5}
-  m_LocalScale: {x: 2.5, y: 2.5, z: 2.5}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.719, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1517306027}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1820662712 stripped
 Transform:
@@ -52265,7 +51796,7 @@ Light:
   m_BounceIntensity: 1
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
-  m_BoundingSphereOverride: {x: 1.5916e-41, y: 2.524355e-29, z: 0, w: -9.1835e-41}
+  m_BoundingSphereOverride: {x: 2.7105054e-20, y: 1.02e-43, z: 1.9031e-41, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
   m_ShadowRadius: 0
@@ -56242,6 +55773,5 @@ SceneRoots:
   - {fileID: 555968380}
   - {fileID: 216077389}
   - {fileID: 374711780}
-  - {fileID: 1819913076}
   - {fileID: 1398516230}
   - {fileID: 529303192}
