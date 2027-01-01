@@ -27,6 +27,13 @@ public class MenuObjective
     public MenuSubTask[] subtasks;
 }
 
+public class PhotoEntry
+{
+    public int id;
+    public Sprite sprite;
+    public string caption;
+}
+
 public class InventoryManager : MonoBehaviour
 {
     public static InventoryManager Instance;
@@ -40,6 +47,13 @@ public class InventoryManager : MonoBehaviour
 
     readonly Dictionary<ItemData, int> items = new Dictionary<ItemData, int>();
     ItemData selected;
+
+    //for photo album
+    readonly SortedDictionary<int, PhotoEntry> albumPhotos = new SortedDictionary<int, PhotoEntry>();
+    //PhotoEntry selectedPhotos;
+    RectTransform albumGrid;
+    TMP_Text albumCountText;
+    TMP_Text albumEmptyText;
 
     const int TabCount = 5;
     GameObject window;
@@ -338,6 +352,13 @@ public class InventoryManager : MonoBehaviour
         return d != null && items.TryGetValue(d, out int count) && count > 0;
     }
 
+    public void AddPhoto(int id, Sprite sprite, string caption)
+    {
+        if (sprite == null) return;
+        albumPhotos[id] = new PhotoEntry { id = id, sprite = sprite, caption = caption };
+        RefreshAlbum();
+    }
+
     public static void ShowDialogue(string speaker, string message, float duration = 0f, string sourceId = null)
     {
         if (Instance == null || Instance.dialoguePanel == null) return;
@@ -509,6 +530,8 @@ public class InventoryManager : MonoBehaviour
         objText = ScrollText((RectTransform)pages[1].transform, 20);
         controlsText = ScrollText((RectTransform)pages[2].transform, 22);
         BuildSettingsPage((RectTransform)pages[3].transform);
+        //album
+        BuildAlbumPage((RectTransform)pages[4].transform);
 
         BuildHudChecklist(cgo.transform);
         BuildDialogueBox(cgo.transform);
@@ -670,6 +693,109 @@ public class InventoryManager : MonoBehaviour
             new Color(0.1f, 0.4f, 0.55f), "RESET TO DEFAULTS", () => { ResetBinds(); RefreshBindLabels(); RefreshControls(); });
     }
 
+    void BuildAlbumPage(RectTransform p)
+    {
+        //top bar showing total photos captured
+        albumCountText = Txt(
+            R("AlbumCount", p, new Vector2(0, 1), new Vector2(1, 1), new Vector2(4, -30), new Vector2(-4, 0)),
+            20, TextAlignmentOptions.MidlineLeft, "PHOTOS: 0");
+        albumCountText.color = new Color(0.5f, 0.85f, 1f);
+        albumCountText.fontStyle = FontStyles.Bold;
+
+        //scrollable container (mirrors your partner's ScrollText setup)
+        var root = R("AlbumScroll", p, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -36));
+        Box(root, DarkCol);
+
+        var view = R("View", root, Vector2.zero, Vector2.one, new Vector2(14, 10), new Vector2(-14, -10));
+        view.gameObject.AddComponent<RectMask2D>();
+
+        albumGrid = R("AlbumGrid", view, new Vector2(0, 1), Vector2.one, Vector2.zero, Vector2.zero);
+        albumGrid.pivot = new Vector2(0.5f, 1);
+
+        var g = albumGrid.gameObject.AddComponent<GridLayoutGroup>();
+        g.cellSize = new Vector2(260, 210);
+        g.spacing = new Vector2(12, 12);
+        g.padding = new RectOffset(10, 10, 10, 10);
+        g.childAlignment = TextAnchor.UpperLeft;
+        g.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        g.constraintCount = 3;
+
+        var fit = albumGrid.gameObject.AddComponent<ContentSizeFitter>();
+        fit.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+        fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        var sr = root.gameObject.AddComponent<ScrollRect>();
+        sr.viewport = view;
+        sr.content = albumGrid;
+        sr.horizontal = false;
+        sr.vertical = true;
+        sr.movementType = ScrollRect.MovementType.Clamped;
+        sr.scrollSensitivity = 30f;
+
+        //empty message kept outside albumGrid so RefreshAlbum() doesn't destroy it
+        albumEmptyText = Txt(
+            R("AlbumEmpty", root, Vector2.zero, Vector2.one, new Vector2(20, 20), new Vector2(-20, -20)),
+            20, TextAlignmentOptions.Center, "");
+        albumEmptyText.color = new Color(0.7f, 0.7f, 0.7f);
+
+        RefreshAlbum();
+    }
+
+    void RefreshAlbum()
+    {
+        if (albumGrid == null) return;
+
+        foreach (Transform c in albumGrid)
+        {
+            c.gameObject.SetActive(false);
+            Destroy(c.gameObject);
+        }
+
+        if (albumCountText != null)
+            albumCountText.text = "PHOTOS: " + albumPhotos.Count;
+
+        if (albumEmptyText != null)
+        {
+            bool empty = albumPhotos.Count == 0;
+            albumEmptyText.gameObject.SetActive(empty);
+            if (empty)
+                albumEmptyText.text = "No photos yet. Press " + Bound("Photo") + " to take a photo.";
+        }
+
+        foreach (var kv in albumPhotos)
+        {
+            PhotoEntry entry = kv.Value;
+
+            var card = R("PhotoCard_" + entry.id, albumGrid, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var cardBg = Box(card, SlotCol);
+            cardBg.raycastTarget = false;
+
+            // Photo ID label
+            var idTxt = Txt(
+                R("Id", card, new Vector2(0, 1), new Vector2(1, 1), new Vector2(8, -26), new Vector2(-8, -6)),
+                15, TextAlignmentOptions.MidlineLeft, "PHOTO #" + entry.id);
+            idTxt.fontStyle = FontStyles.Bold;
+            idTxt.color = new Color(0.5f, 0.85f, 1f);
+
+            // Dark frame + screenshot image
+            var frame = R("Frame", card, new Vector2(0, 1), new Vector2(1, 1), new Vector2(8, -156), new Vector2(-8, -30));
+            var frameBg = Box(frame, DarkCol);
+            frameBg.raycastTarget = false;
+
+            var img = Box(R("Image", frame, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero), Color.white);
+            img.sprite = entry.sprite;
+            img.enabled = entry.sprite != null;
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+
+            // Caption underneath
+            var capTxt = Txt(
+                R("Caption", card, Vector2.zero, new Vector2(1, 0), new Vector2(8, 6), new Vector2(-8, 48)),
+                13, TextAlignmentOptions.TopLeft, string.IsNullOrEmpty(entry.caption) ? "" : entry.caption);
+            capTxt.enableWordWrapping = true;
+        }
+    }
+
     // ================= SETTINGS LOGIC =================
     void SetVolume(float v)
     {
@@ -719,6 +845,7 @@ public class InventoryManager : MonoBehaviour
         }
         if (idx == 1) RefreshObjectives();
         if (idx == 2) RefreshControls();
+        if (idx == 4) RefreshAlbum();
     }
 
     void RefreshObjectives()
